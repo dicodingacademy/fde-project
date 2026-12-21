@@ -112,6 +112,12 @@ export class ProjectsService {
     return row ?? null;
   }
 
+  /** Brief untuk pratinjau admin ("Lihat sebagai siswa"): status apa pun, termasuk draft. */
+  async findBrief(id: string) {
+    const [row] = await this.db.select({ ...briefColumns, status: projects.status }).from(projects).where(eq(projects.id, id));
+    return row ?? null;
+  }
+
   /**
    * Klaim slot secara atomik.
    *

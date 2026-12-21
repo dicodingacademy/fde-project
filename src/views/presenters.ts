@@ -73,6 +73,13 @@ export function studentNavbar(user: SessionUser, viewer: Viewer, active: NavbarV
     user: { name: displayName(user), email: user.email, initials: h.initials(displayName(user)) },
     quota: { used: viewer.activeCount, max: viewer.maxActive },
     unread: viewer.unread,
+    proposalDue: viewer.proposalDue
+      ? {
+          iso: viewer.proposalDue.toISOString(),
+          remaining: h.fmtCountdown(viewer.proposalDue),
+          urgent: viewer.proposalDue.getTime() - Date.now() < 60 * 60_000,
+        }
+      : null,
     links: { home: '/projects', projects: '/projects', my: '/my-projects', logout: '/auth/logout' },
   };
 }
@@ -147,6 +154,9 @@ function stubFor(p: PublicProject): ProjectCardVM['stub'] {
 /** Kenapa penonton ini tidak bisa mengklaim (null = bisa). */
 function blockReason(p: PublicProject, viewer: Viewer): { label: string; note: string } | null {
   if (viewer.role !== 'student') return { label: 'Khusus peserta', note: 'Admin tidak dapat mengambil proyek.' };
+  if (viewer.rejectedIds?.has(p.id)) {
+    return { label: 'Pernah ditolak', note: 'Proposal Anda untuk proyek ini sudah ditolak, jadi proyek ini tidak bisa diambil lagi.' };
+  }
   const status = cardStatus(p);
   if (status === 'soon') {
     return {

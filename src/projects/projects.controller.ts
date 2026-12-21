@@ -13,12 +13,12 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { AuthenticatedGuard, StudentGuard } from '../common/guards';
+import { AdminGuard, AuthenticatedGuard, StudentGuard } from '../common/guards';
 import { isHtmx } from '../common/session';
 import { ViewService } from '../common/view.service';
 import { DB, type Database } from '../db/db.module';
 import type { PublicProject } from '../events/project-events.bus';
-import { cardStatus, chromeFor, studentNavbar, toCardVM, toClaimCardVM, toDetailVM, toMyProjectVM } from '../views/presenters';
+import { adminNavbar, cardStatus, chromeFor, studentNavbar, toCardVM, toClaimCardVM, toDetailVM, toMyProjectVM } from '../views/presenters';
 import type { BoardPageVM, BoardResultsVM, CardStatus, MyProjectsPageVM } from '../views/view-models';
 import { ProposalsService } from '../proposals/proposals.service';
 import { proposalWindowHours } from '../proposals/proposal-window';
@@ -116,6 +116,45 @@ export class ProjectsController {
     if (!project) throw new NotFoundException('Proyek tidak ditemukan atau belum dibuka.');
     const vm = toDetailVM(project, toClaimCardVM(project, viewer), chromeFor(req.user!, viewer, 'projects'));
     res.render('pages/project-detail', vm);
+  }
+
+  /**
+   * "Lihat sebagai siswa": halaman detail persis seperti dilihat peserta yang kuotanya masih kosong,
+   * untuk status apa pun (draft/scheduled juga), supaya admin bisa mengecek hasil kurasi sebelum tayang.
+   * Panel klaim ditampilkan tapi tidak bisa dipakai (inert).
+   */
+  @Get('admin/projects/:id/preview')
+  @UseGuards(AdminGuard)
+  async adminPreview(@Param('id', ParseUUIDPipe) id: string, @Req() req: Request, @Res() res: Response) {
+    const project = await this.projects.findBrief(id);
+    if (!project) throw new NotFoundException('Proyek tidak ditemukan.');
+    const student: Viewer = {
+      role: 'student',
+      studentId: null,
+      claimedIds: new Set(),
+      activeCount: 0,
+      maxActive: 1,
+      unread: 0,
+      rejectedIds: new Set(),
+      proposalDue: null,
+    };
+    const h = this.views.helpers;
+    const statusNote: Record<string, string> = {
+      draft: 'Draft: belum terlihat oleh peserta.',
+      scheduled: `Terjadwal: tayang ${project.releaseAt ? h.fmtRelease(project.releaseAt) : 'sesuai jadwal'}.`,
+      open: 'Sedang tayang di board.',
+      full: 'Sedang tayang di board (kuota penuh).',
+      closed: 'Ditutup: tidak terlihat di board.',
+    };
+    const vm = toDetailVM(project, toClaimCardVM(project, student), {
+      chrome: 'admin' as const,
+      navbar: adminNavbar(req.user!, 'projects'),
+    });
+    res.render('pages/project-detail', {
+      ...vm,
+      backUrl: `/admin/projects/${id}`,
+      preview: { note: statusNote[project.status] ?? '', editUrl: `/admin/projects/${id}` },
+    });
   }
 
   /** Panel klaim: idle ⇄ confirm (tombol "Ambil proyek ini" / "Batal"). */

@@ -13,6 +13,8 @@ export interface NavbarVM {
   user: { name: string; email?: string; initials?: string };
   quota: { used: number; max: number };
   unread?: number; // notifikasi belum dibaca → lencana lonceng
+  /** Tenggat proposal terdekat yang belum dikirim → chip "Kirim proposal: 1 jam 20 menit" di topbar. */
+  proposalDue?: { iso: string; remaining: string; urgent: boolean } | null;
   links?: { projects: string; my: string; home: string; logout: string };
 }
 
