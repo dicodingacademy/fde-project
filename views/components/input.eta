@@ -1,0 +1,12 @@
+<%/*
+  Pengganti DS <Input>. Props:
+    id, name, type (default text), value, placeholder, autocomplete
+    h44       true → tinggi 44px (kolom utama form di desain)
+    invalid   true → gaya error (aria-invalid)
+    style     style tambahan (mis. "width: 72px")
+    attrs     atribut tambahan (hx-*, min, max, required, aria-label)
+*/%>
+<input class="<%= h.cx('ds-input', it.h44 && 'ds-input--h44') %>"<%~ h.attrs({
+  id: it.id, name: it.name, type: it.type || 'text', value: it.value, placeholder: it.placeholder,
+  autocomplete: it.autocomplete, style: it.style, 'aria-invalid': it.invalid ? 'true' : null, ...it.attrs,
+}) %>>

@@ -1,0 +1,5 @@
+<%/*
+  Pill status bertitik yang dipakai di seluruh desain.
+  Props: tone (open|soon|scheduled|full|full-admin|progress|draft|closed), label, icon (opsional, ganti titik)
+*/%>
+<span class="status-pill status-pill--<%= it.tone %>"><% if (it.icon) { %><%~ h.icon(it.icon, 12) %><% } else { %><span class="status-pill__dot"></span><% } %><%= it.label %></span>

@@ -1,0 +1,2 @@
+<%/* Pengganti DS <Badge>. Props: label, variant (default|secondary|destructive|outline|ghost; default: secondary) */%>
+<span class="ds-badge ds-badge--<%= it.variant || 'secondary' %>"><%= it.label %></span>

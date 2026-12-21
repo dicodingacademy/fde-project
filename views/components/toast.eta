@@ -1,0 +1,10 @@
+<%/*
+  Toast untuk respons HTMX. Props: kind (success|error), title?, message, action? { label, href }.
+  Toast dengan aksi bertahan lebih lama (data-ttl) dan tidak hilang selama disorot.
+  Kirim sebagai OOB: <div hx-swap-oob="afterbegin:#toasts"> include toast </div>
+*/%>
+<div role="<%= it.kind === 'error' ? 'alert' : 'status' %>" class="toast toast--<%= it.kind || 'success' %>"<%~ it.action ? ' data-ttl="14000"' : '' %>>
+  <strong style="display: block; font-weight: 600"><%= it.title || (it.kind === 'error' ? 'Gagal' : 'Berhasil') %></strong>
+  <span><%= it.message %></span>
+  <% if (it.action) { %><a class="toast__action" href="<%= it.action.href %>"><%= it.action.label %></a><% } %>
+</div>

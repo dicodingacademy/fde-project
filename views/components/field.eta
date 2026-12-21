@@ -1,0 +1,16 @@
+<%/*
+  Label + input/textarea + petunjuk. Props:
+    label, name, value, hint?, type? (default text) · rows → textarea · id? (default f-<name>)
+    span?  true → selebar grid (.span-all) · mono? true → textarea monospace
+    attrs? atribut tambahan (required, min, max, placeholder, list, ...)
+*/%>
+<% const id = it.id || 'f-' + it.name; %>
+<div class="<%= h.cx('field', it.span && 'span-all') %>">
+  <label class="field__label" for="<%= id %>"><%= it.label %></label>
+  <% if (it.rows) { %>
+    <textarea class="<%= h.cx('ds-input ds-textarea', it.mono && 'ds-textarea--mono') %>" id="<%= id %>" name="<%= it.name %>" rows="<%= it.rows %>"<%~ h.attrs(it.attrs) %>><%= it.value ?? '' %></textarea>
+  <% } else { %>
+    <input class="ds-input"<%~ h.attrs({ id, name: it.name, type: it.type || 'text', value: it.value ?? '', ...it.attrs }) %>>
+  <% } %>
+  <% if (it.hint) { %><span class="field__hint"><%= it.hint %></span><% } %>
+</div>

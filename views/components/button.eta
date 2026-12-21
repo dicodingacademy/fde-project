@@ -1,0 +1,28 @@
+<%/*
+  Pengganti DS <Button>. Props:
+    label     teks tombol (di-escape)
+    icon      nama ikon (opsional) · iconSize (default 16)
+    variant   default | outline | secondary | ghost | destructive | link | whatsapp
+    size      default | xs | sm | lg | icon
+    block     true → lebar penuh (pola .fill-btn di desain) · h: 44 | 48
+    type      button | submit (default: button)
+    href      jika diisi dan tidak disabled → dirender sebagai <a>
+    disabled  boolean
+    attrs     objek atribut tambahan (hx-*, aria-*, id, name, data-*) — di-escape
+    class     kelas tambahan
+*/%>
+<%
+  const cls = h.cx(
+    'ds-btn',
+    it.variant && it.variant !== 'default' && 'ds-btn--' + it.variant,
+    it.size && it.size !== 'default' && 'ds-btn--' + it.size,
+    it.block && 'ds-btn--block',
+    it.h && 'ds-btn--h' + it.h,
+    it.class,
+  );
+%>
+<% if (it.href && !it.disabled) { %>
+<a href="<%= it.href %>" class="<%= cls %>"<%~ h.attrs(it.attrs) %>><%~ it.icon ? h.icon(it.icon, it.iconSize || 16) : '' %><% if (it.icon) { %><span<%~ it.attrs && it.attrs['data-copy'] ? ' data-copy-label' : '' %>><%= it.label %></span><% } else { %><%= it.label %><% } %></a>
+<% } else { %>
+<button type="<%= it.type || 'button' %>" class="<%= cls %>"<%~ h.attrs({ ...it.attrs, disabled: !!it.disabled }) %>><%~ it.icon ? h.icon(it.icon, it.iconSize || 16) : '' %><% if (it.icon) { %><span<%~ it.attrs && it.attrs['data-copy'] ? ' data-copy-label' : '' %>><%= it.label %></span><% } else { %><%= it.label %><% } %></button>
+<% } %>
