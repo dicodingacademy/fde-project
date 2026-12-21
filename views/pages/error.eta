@@ -1,0 +1,10 @@
+<% layout('/layouts/base', { title: 'Terjadi kendala', chrome: 'none' }) %>
+<%/* Data: status, message */%>
+<main style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 48px 16px">
+  <section class="surface surface--2xl surface--raised" style="width: 100%; max-width: 440px; padding: 32px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+    <span style="font-size: 48px; font-weight: 800; letter-spacing: -0.03em; color: var(--rule-strong); font-family: var(--font-num)"><%= it.status %></span>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700"><%= it.status === 404 ? 'Halaman tidak ditemukan' : it.status === 403 ? 'Akses ditolak' : 'Terjadi kendala' %></h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted-foreground)"><%= it.message %></p>
+    <%~ component('/components/button', { label: 'Kembali ke beranda', href: '/', size: 'lg' }) %>
+  </section>
+</main>

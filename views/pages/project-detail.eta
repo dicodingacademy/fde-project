@@ -1,0 +1,83 @@
+<% layout('/layouts/base', { title: it.umkm, chrome: it.chrome || 'student', navbar: it.navbar }) %>
+<%/*
+  Data: ProjectDetailVM. Brief publik — TANPA kontak; bagian kontak hanya placeholder tersamar.
+  Satu lembar dokumen (brief) + stub klaim di kanan (partial claim-card, di-swap HTMX).
+*/%>
+<main id="page-project-detail" class="page" style="padding-top: 28px; gap: 20px">
+  <nav aria-label="Breadcrumb" style="font-size: 14px">
+    <a class="crumb" href="<%= it.backUrl %>" style="display: inline-flex; align-items: center; gap: 4px"><%~ h.icon('chevron-left', 16) %>Semua proyek</a>
+  </nav>
+
+  <div class="brief-layout">
+    <article class="brief" aria-labelledby="brief-title">
+      <figure class="brief__banner<%= it.banner.isDefault ? ' brief__banner--motif' : '' %>">
+        <%/* Foto dari Tally bisa rusak/kedaluwarsa → jatuh ke motif bawaan proyek ini. */%>
+        <img src="<%= it.banner.url %>" alt="<%= it.banner.alt %>" width="1200" height="525" decoding="async" fetchpriority="high"
+          <% if (!it.banner.isDefault) { %>onerror="this.onerror=null;this.alt='';this.src='<%= it.banner.fallback %>'"<% } %>>
+      </figure>
+      <header class="brief__head">
+        <p style="margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-2)"><%= it.umkm %></p>
+        <h1 id="brief-title" class="page-title"><%= it.title %></h1>
+        <dl class="brief__facts">
+          <div><dt>Kategori</dt><dd><%= it.kategori %></dd></div>
+          <div><dt>Lokasi</dt><dd><%= it.kota %></dd></div>
+          <% for (const f of it.facts) { %><div><dt><%= f.label %></dt><dd><%= f.value %></dd></div><% } %>
+          <div><dt>Brief masuk</dt><dd><%= it.briefDate %></dd></div>
+        </dl>
+      </header>
+
+      <% if (it.profil) { %>
+        <section aria-labelledby="h-profil">
+          <h2 id="h-profil">Tentang usahanya</h2>
+          <p><%= it.profil %></p>
+        </section>
+      <% } %>
+
+      <% if (it.masalah.quote || it.masalah.note) { %>
+        <section aria-labelledby="h-masalah">
+          <h2 id="h-masalah">Masalah yang dihadapi</h2>
+          <% if (it.masalah.quote) { %>
+            <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+              <blockquote><%= it.masalah.quote %></blockquote>
+              <% if (it.masalah.source) { %><figcaption class="brief__source" style="padding-left: 25px"><%= it.masalah.source %></figcaption><% } %>
+            </figure>
+          <% } %>
+          <% if (it.masalah.note) { %><p><%= it.masalah.note %></p><% } %>
+        </section>
+      <% } %>
+
+      <% if (it.tujuan.length) { %>
+        <section aria-labelledby="h-tujuan">
+          <h2 id="h-tujuan">Yang perlu diselesaikan</h2>
+          <ul class="brief__list">
+            <% for (const t of it.tujuan) { %><li><%= t %></li><% } %>
+          </ul>
+        </section>
+      <% } %>
+
+      <% if (it.outputs.length) { %>
+        <section aria-labelledby="h-output">
+          <h2 id="h-output">Yang diserahkan di akhir proyek</h2>
+          <dl class="brief__outputs">
+            <% for (const o of it.outputs) { %><div><dt><%= o.title %></dt><dd><%= o.desc %></dd></div><% } %>
+          </dl>
+        </section>
+      <% } %>
+
+      <section aria-labelledby="h-kontak">
+        <h2 id="h-kontak">Kontak PIC UMKM</h2>
+        <div class="locked">
+          <%~ h.icon('lock', 18) %>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <span>Nomor WhatsApp dan nama PIC terbuka di Proyek saya setelah Anda mengambil proyek ini dan proposal Anda disetujui.</span>
+            <span aria-hidden="true" style="display: flex; gap: 8px; flex-wrap: wrap">
+              <span class="redacted" style="width: 120px"></span><span class="redacted" style="width: 160px"></span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </article>
+
+    <%~ component('/partials/claim-card', it.claim) %>
+  </div>
+</main>

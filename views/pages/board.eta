@@ -1,0 +1,49 @@
+<% layout('/layouts/base', { title: 'Daftar proyek', chrome: it.chrome || 'student', navbar: it.navbar }) %>
+<%/*
+  Data: BoardPageVM.
+  Filter = form GET biasa (jalan tanpa JS). Dengan HTMX: setiap perubahan → hx-get ke actionUrl,
+  server membalas partial board-results (cek header HX-Request) dan URL ikut diperbarui (hx-push-url).
+  Event `project-claimed` (header HX-Trigger dari respons klaim) memuat ulang hasil dengan filter yang sama,
+  supaya tombol proyek lain ikut terkunci saat batas kuota tercapai.
+*/%>
+<% const f = it.filter; %>
+<main id="page-projects" class="page"<%~ it.sseUrl ? ' hx-ext="sse" sse-connect="' + it.sseUrl + '"' : '' %>>
+  <div class="board-head">
+    <div class="board-head__intro">
+      <h1 class="page-title">Pilih proyek UMKM</h1>
+      <p class="page-lead"><%= it.intro %></p>
+    </div>
+    <% if (it.nextRelease) { %>
+      <% const [day, time] = it.nextRelease.split(' · '); %>
+      <div class="next-batch">
+        <span>Batch berikutnya dibuka</span>
+        <strong><%= time || day %></strong>
+        <% if (time) { %><em><%= day %></em><% } %>
+        <% if (it.nextReleaseIso) { %><span class="next-batch__count" data-release="<%= it.nextReleaseIso %>" data-release-prefix="dalam " data-release-done="sudah dibuka" hidden></span><% } %>
+      </div>
+    <% } %>
+  </div>
+
+  <form id="project-filters" role="search" action="<%= it.actionUrl %>" method="get"
+    hx-get="<%= it.actionUrl %>" hx-target="#project-results" hx-swap="outerHTML"
+    hx-trigger="input changed delay:300ms from:#q, change, project-claimed from:body, board-refresh from:body" hx-push-url="true"
+    class="filters">
+    <div>
+      <label for="q" class="sr-only">Cari proyek</label>
+      <%~ component('/components/input', { id: 'q', name: 'q', type: 'search', value: f.q, placeholder: 'Cari nama UMKM, kota, atau kebutuhan', h44: true }) %>
+    </div>
+    <div role="radiogroup" aria-label="Status slot" class="seg">
+      <% for (const s of f.statusOptions) { %>
+        <label class="seg__item"><input type="radio" name="status" value="<%= s.value %>"<%~ f.status === s.value ? ' checked' : '' %>><%= s.label %></label>
+      <% } %>
+    </div>
+    <div role="radiogroup" aria-label="Kategori solusi" class="pill-group">
+      <% for (const k of f.kategoriOptions) { %>
+        <label class="pill"><input type="radio" name="kategori" value="<%= k %>"<%~ f.kategori === k ? ' checked' : '' %>><%= k %></label>
+      <% } %>
+    </div>
+    <noscript><%~ component('/components/button', { label: 'Terapkan filter', type: 'submit', variant: 'outline' }) %></noscript>
+  </form>
+
+  <%~ component('/partials/board-results', it.results) %>
+</main>

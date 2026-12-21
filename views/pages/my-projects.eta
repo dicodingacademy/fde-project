@@ -1,0 +1,144 @@
+<% layout('/layouts/base', { title: 'Proyek saya', chrome: 'student', navbar: it.navbar }) %>
+<%/*
+  Data: MyProjectsPageVM. SATU-SATUNYA halaman siswa yang menampilkan kontak PIC UMKM —
+  controller wajib hanya mengisi `projects` dari alokasi aktif milik siswa yang login.
+  `p.contact` hanya terisi setelah proposal disetujui (disaring di query); sebelum itu tampil `p.contactLock`.
+*/%>
+<main id="page-my-projects" class="page">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 class="page-title">Proyek saya</h1>
+    <p class="page-lead"><%= it.intro %></p>
+  </div>
+
+  <% for (const e of it.expired) { %>
+    <div class="alert alert--warn" role="status">
+      <% if (e.kind === 'rejected') { %>
+        <strong style="font-weight: 600">Proposal <%= e.businessName %> tidak disetujui</strong> (<%= e.at %>). Slot dilepas dan kuota Anda kembali, jadi Anda bisa mengambil proyek lain.
+        <% if (e.note) { %><span style="display: block; margin-top: 6px; white-space: pre-line"><strong style="font-weight: 600">Alasan:</strong> <%= e.note %></span><% } %>
+      <% } else { %>
+        <strong style="font-weight: 600">Slot <%= e.businessName %> dilepas.</strong> Batas waktu <%= e.kind === 'revision_expired' ? 'kirim ulang revisi' : 'kirim proposal' %> lewat (<%= e.at %>). Anda bisa mengambil proyek lain yang masih tersedia.
+      <% } %>
+    </div>
+  <% } %>
+
+  <% if (!it.projects.length) { %>
+    <div class="surface" style="padding: 48px 24px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 600">Anda belum mengambil proyek</h2>
+      <p style="margin: 0; font-size: 14px; color: var(--muted-foreground)">Pilih satu proyek UMKM dari daftar untuk mulai berkolaborasi.</p>
+      <%~ component('/components/button', { label: 'Lihat daftar proyek', href: it.boardUrl, size: 'lg' }) %>
+    </div>
+  <% } %>
+
+  <% for (const p of it.projects) { const c = p.contact; %>
+  <article id="my-project-<%= p.id %>" class="surface surface--2xl" style="overflow: hidden">
+    <div style="padding: 28px 32px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--border)">
+      <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <%~ component('/components/badge', { label: p.kategori }) %>
+          <%~ component('/components/status-pill', { tone: 'progress', label: p.statusLabel }) %>
+        </div>
+        <h2 style="margin: 0; font-size: 24px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02em"><%= p.title %></h2>
+        <div class="meta-row">
+          <span><%~ h.icon('map-pin', 16) %><%= p.kota %></span>
+          <span><%~ h.icon('check', 16) %>Diambil <%= p.claimedAt %></span>
+        </div>
+      </div>
+      <div class="mine-facts">
+        <dl><dt>Batas pengerjaan</dt><dd><%= p.deadline %></dd></dl>
+        <dl><dt>Sisa waktu</dt><dd><%= p.remaining %></dd></dl>
+        <a class="link-btn" href="<%= p.briefUrl %>">Lihat brief</a>
+      </div>
+    </div>
+
+    <%~ component('/partials/proposal-panel', p.proposal) %>
+
+    <section aria-labelledby="h-kontak-<%= p.id %>" style="padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h3 id="h-kontak-<%= p.id %>" style="margin: 0; font-size: 18px; font-weight: 600">Informasi kontak &amp; koordinasi</h3>
+        <% if (c) { %><span style="font-size: 14px; color: var(--ink-3)">Terbuka karena proposal Anda disetujui. Jangan bagikan data ini ke luar tim.</span><% } %>
+      </div>
+
+      <% if (!c) { %>
+        <div class="locked">
+          <%~ h.icon('lock', 18) %>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <strong style="font-weight: 600; color: var(--ink)"><%= p.contactLock.title %></strong>
+            <span><%= p.contactLock.message %></span>
+            <span aria-hidden="true" style="display: flex; gap: 8px; flex-wrap: wrap">
+              <span class="redacted" style="width: 140px"></span><span class="redacted" style="width: 180px"></span><span class="redacted" style="width: 110px"></span>
+            </span>
+          </div>
+        </div>
+      <% } else { %>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+        <div style="padding: 20px; border-radius: var(--radius-xl); background: var(--paper-2); display: flex; gap: 14px; align-items: flex-start">
+          <span aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center"><%= h.initials(c.picName) %></span>
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span class="label-xs">Nama PIC UMKM</span>
+            <strong style="font-size: 16px; font-weight: 600"><%= c.picName %></strong>
+            <% if (c.picRole) { %><span style="font-size: 13px; color: var(--muted-foreground)"><%= c.picRole %></span><% } %>
+            <% if (c.email) { %><a href="mailto:<%= c.email %>" style="font-size: 13px; font-weight: 600; text-decoration: none"><%= c.email %></a><% } %>
+          </div>
+        </div>
+
+<% if (c.whatsappUrl) { %>
+        <div style="padding: 20px; border-radius: var(--radius-xl); background: var(--paper-2); display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span class="label-xs">Nomor WhatsApp</span>
+            <strong style="font-size: 18px; font-weight: 600; letter-spacing: 0.01em; font-variant-numeric: tabular-nums"><%= c.whatsappDisplay %></strong>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <%~ component('/components/button', { label: 'Salin nomor', icon: 'copy', variant: 'outline', size: 'lg', attrs: { 'data-copy': c.whatsappRaw, 'data-copied-label': 'Tersalin', 'aria-label': 'Salin nomor WhatsApp' } }) %>
+            <%~ component('/components/button', { label: 'Chat langsung', icon: 'message-circle', variant: 'whatsapp', size: 'lg', href: c.whatsappUrl, attrs: { target: '_blank', rel: 'noopener' } }) %>
+          </div>
+        </div>
+        <% } %>
+
+        <% if (c.address) { %>
+          <div style="padding: 20px; border-radius: var(--radius-xl); background: var(--paper-2); display: flex; gap: 14px; align-items: flex-start">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span class="label-xs">Alamat usaha</span>
+              <strong style="font-size: 15px; line-height: 1.5; font-weight: 600"><%= c.address %></strong>
+              <% if (c.mapsUrl) { %><a href="<%= c.mapsUrl %>" target="_blank" rel="noopener" style="font-size: 14px; font-weight: 600; text-decoration: none">Buka di Google Maps</a><% } %>
+            </div>
+          </div>
+        <% } %>
+
+        <% if (c.group) { %>
+          <div style="padding: 20px; border-radius: var(--radius-xl); background: var(--paper-2); display: flex; gap: 14px; align-items: flex-start">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span class="label-xs">Grup koordinasi</span>
+              <strong style="font-size: 15px; font-weight: 600"><%= c.group.name %></strong>
+              <span style="font-size: 13px; color: var(--muted-foreground)"><%= c.group.desc %></span>
+              <a href="<%= c.group.url %>" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none">Gabung grup <%~ h.icon('external-link', 14) %></a>
+            </div>
+          </div>
+        <% } %>
+      </div>
+
+      <% if (c.notes) { %>
+        <div role="note" class="alert alert--info" style="display: flex; gap: 12px; align-items: flex-start">
+          <%~ h.icon('message-circle', 18, { style: 'margin-top: 2px; flex-shrink: 0' }) %>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; white-space: pre-line"><strong style="font-weight: 600">Catatan dari admin.</strong> <%= c.notes %></p>
+        </div>
+      <% } %>
+      <% } %>
+    </section>
+  </article>
+  <% } %>
+
+  <% if (it.projects.length && it.steps.length) { %>
+    <section aria-labelledby="h-next" class="surface surface--2xl" style="padding: 28px 32px; display: flex; flex-direction: column; gap: 16px">
+      <h2 id="h-next" style="margin: 0; font-size: 18px; font-weight: 600">Langkah berikutnya</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+        <% const cur = it.stepCurrent ?? 0; it.steps.forEach((s, i) => { const done = i < cur, now = i === cur; %>
+          <li style="display: flex; gap: 12px; align-items: flex-start; <%= done ? 'opacity: .6' : '' %>"<%~ now ? ' aria-current="step"' : '' %>>
+            <span style="flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: <%= now ? 'var(--primary)' : 'var(--muted)' %>; color: <%= now ? 'var(--primary-foreground)' : 'var(--foreground)' %>"><% if (done) { %><%~ h.icon('check', 14) %><span class="sr-only">Selesai: </span><% } else { %><%= i + 1 %><% } %></span>
+            <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600"><%= s.title %></strong><span style="font-size: 13px; line-height: 1.5; color: var(--muted-foreground)"><%= s.desc %></span></div>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+  <% } %>
+</main>
