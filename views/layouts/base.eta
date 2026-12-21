@@ -1,0 +1,168 @@
+<%/*
+  Layout dasar desain FDE UMKM (Dicoding Design System).
+  Data:
+    it.title           judul tab
+    it.chrome          'student' | 'admin' | 'none'   → navbar yang dipakai
+    it.navbar          NavbarVM / AdminNavbarVM
+    it.flash           pesan singkat setelah redirect (?flash=...) → toast
+    it.flashKind       'success' (default) | 'error'
+  Block opsional: head, scripts
+*/%>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="server-now" content="<%= new Date().toISOString() %>">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= it.title ? it.title + ' · ' : '' %>Portal Proyek FDE UMKM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/static/css/ds/styles.css">
+  <link rel="stylesheet" href="/static/css/fde.css">
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx-ext-sse@2.2.2/sse.js"></script>
+  <%~ block('head') %>
+</head>
+<body>
+<% if (it.chrome === 'student') { %>
+  <%~ component('/partials/navbar', it.navbar) %>
+<% } else if (it.chrome === 'admin') { %>
+  <%~ component('/partials/admin-navbar', it.navbar) %>
+<% } %>
+<%~ it.body %>
+<div id="toasts" class="toasts" aria-live="polite"><% if (it.flash) { %><%~ component('/components/toast', { kind: it.flashKind || 'success', message: it.flash }) %><% } %></div>
+<script>
+  // Toast (flash awal maupun OOB dari HTMX) hilang otomatis.
+  const toasts = document.getElementById('toasts');
+  // Toast berisi aksi (data-ttl) bertahan lebih lama dan tidak hilang selama disorot/difokus.
+  const expire = (n) => {
+    if (n.nodeType !== 1) return;
+    const kill = () => (n.matches(':hover, :focus-within') ? setTimeout(kill, 1500) : n.remove());
+    setTimeout(kill, Number(n.dataset.ttl) || 6000);
+  };
+  toasts.childNodes.forEach(expire);
+  new MutationObserver((muts) => muts.forEach((m) => m.addedNodes.forEach(expire))).observe(toasts, { childList: true });
+  // Buang ?flash= dari URL agar tidak muncul lagi saat reload.
+  if (location.search.includes('flash=')) {
+    const u = new URL(location.href); u.searchParams.delete('flash'); history.replaceState(null, '', u);
+  }
+  // Jangan biarkan siaran SSE mengganti elemen yang sedang mengirim request HTMX (mis. kartu yang
+  // tombol klaimnya baru diklik): htmx mencari target OOB relatif ke elemen pemicu, jadi bila elemen
+  // itu terlepas dari DOM, toast & pill kuota di respons ikut hilang. Respons membawa state terbaru.
+  document.addEventListener('htmx:sseBeforeMessage', (e) => {
+    const el = e.target;
+    if (el.classList?.contains('htmx-request') || el.querySelector?.('.htmx-request')) e.preventDefault();
+  });
+  // Hitung mundur: <el data-countdown="ISO"> → "2 jam 14 menit" (sama dengan h.fmtCountdown).
+  const countdown = () => document.querySelectorAll('[data-countdown]').forEach((el) => {
+    const mins = Math.ceil((Date.parse(el.dataset.countdown) - Date.now()) / 60000);
+    const hh = Math.floor(mins / 60), mm = mins % 60;
+    el.textContent = mins <= 0 ? 'Waktu habis' : hh ? `${hh} jam${mm ? ` ${mm} menit` : ''}` : `${mm} menit`;
+  });
+  countdown(); setInterval(countdown, 20000);
+  document.addEventListener('htmx:afterSettle', countdown);
+  // ── Jam server ─────────────────────────────────────────────────────────
+  // Hitung mundur rilis memakai jam server, bukan jam laptop siswa yang bisa melenceng menit-an.
+  const skew = Date.parse(document.querySelector('meta[name="server-now"]')?.content || '') - Date.now() || 0;
+  const now = () => Date.now() + skew;
+
+  // ── Hitung mundur rilis: <el data-release="ISO" [data-release-prefix] [data-release-within="detik"]> ──
+  // > 1 jam: "2 jam 14 menit"; < 1 jam: "04:12"; lewat: "Membuka…" (tiket dibuka lewat SSE, tanpa refresh).
+  const fmtLeft = (s) => {
+    if (s >= 3600) { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return `${h} jam${m ? ` ${m} menit` : ''}`; }
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+  const fallbackDone = new Set();
+  const releaseTick = () => {
+    document.querySelectorAll('[data-release]').forEach((el) => {
+      const s = Math.ceil((Date.parse(el.dataset.release) - now()) / 1000);
+      const within = Number(el.dataset.releaseWithin || Infinity);
+      el.hidden = s > within;
+      el.toggleAttribute('data-released', s <= 0);
+      if (s > 0) { el.textContent = (el.dataset.releasePrefix || '') + fmtLeft(s); return; }
+      el.textContent = el.dataset.releaseDone || 'Membuka…';
+      // Tiket masih "segera rilis" setelah jamnya lewat = siaran SSE terlewat (koneksi putus/tertidur).
+      // Muat ulang hasil board SEKALI per jam rilis, 8–12 detik kemudian dengan jeda acak per siswa,
+      // agar server tidak diserbu serentak. Normalnya SSE sudah mengganti tiket sebelum ini terjadi.
+      const iso = el.dataset.release;
+      if (el.closest('.project-card') && !fallbackDone.has(iso) && document.getElementById('project-filters')) {
+        fallbackDone.add(iso);
+        setTimeout(() => {
+          if (document.querySelector(`.project-card [data-release="${iso}"]`)) htmx.trigger(document.body, 'board-refresh');
+        }, 8000 + Math.random() * 4000);
+      }
+    });
+  };
+  releaseTick(); setInterval(releaseTick, 1000);
+  document.addEventListener('htmx:afterSettle', releaseTick);
+  // SSE tersambung ulang → bisa ada perubahan yang terlewat; segarkan board dengan jeda acak.
+  let sseSeen = false;
+  document.addEventListener('htmx:sseOpen', () => {
+    if (sseSeen && document.getElementById('project-filters')) setTimeout(() => htmx.trigger(document.body, 'board-refresh'), Math.random() * 3000);
+    sseSeen = true;
+  });
+
+  // ── Klaim dua langkah di stub tiket ─────────────────────────────────────
+  // "Ambil proyek" → stub berubah jadi konfirmasi "Ya, ambil" / "Batal" selama 6 detik, lalu kembali.
+  // Bila tiket diganti siaran SSE (sisa slot berubah) saat konfirmasi terbuka, konfirmasi dipasang lagi
+  // pada tiket baru dengan sisa waktu yang sama, supaya siswa tidak "kehilangan" tombolnya di tengah war.
+  const ARM_MS = 6000;
+  const armed = new Map(); // id tiket → batas waktu (ms)
+  const cardOf = (el) => el.closest('.project-card');
+  const disarm = (card) => {
+    if (!card) return;
+    clearTimeout(card._armTimer);
+    armed.delete(card.id);
+    delete card.dataset.armed;
+    const conf = card.querySelector('[data-claim-confirm]'), arm = card.querySelector('[data-claim-arm]');
+    if (conf) conf.hidden = true;
+    if (arm) { arm.hidden = false; arm.setAttribute('aria-expanded', 'false'); }
+  };
+  const armCard = (card, until, fresh) => {
+    const conf = card.querySelector('[data-claim-confirm]'), arm = card.querySelector('[data-claim-arm]');
+    const go = card.querySelector('[data-claim-go]');
+    if (!conf || !arm || !go) return armed.delete(card.id);
+    const left = until - Date.now();
+    if (left <= 0) return disarm(card);
+    armed.set(card.id, until);
+    card.dataset.armed = '';
+    card.style.setProperty('--arm-ms', ARM_MS + 'ms');
+    card.style.setProperty('--arm-delay', -(ARM_MS - left) + 'ms');
+    arm.hidden = true; arm.setAttribute('aria-expanded', 'true');
+    conf.hidden = false;
+    // Jeda singkat: klik/Enter ganda pada "Ambil proyek" tidak langsung jadi klaim.
+    if (fresh) { go.disabled = true; setTimeout(() => (go.disabled = false), 350); }
+    go.focus({ preventScroll: true });
+    clearTimeout(card._armTimer);
+    card._armTimer = setTimeout(() => disarm(card), left);
+  };
+  document.addEventListener('click', (e) => {
+    const armBtn = e.target.closest('[data-claim-arm]');
+    if (armBtn) {
+      document.querySelectorAll('.project-card[data-armed]').forEach(disarm); // satu konfirmasi saja
+      return armCard(cardOf(armBtn), Date.now() + ARM_MS, true);
+    }
+    const cancel = e.target.closest('[data-claim-cancel]');
+    if (cancel) { const card = cardOf(cancel); disarm(card); card?.querySelector('[data-claim-arm]')?.focus(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.project-card[data-armed]').forEach(disarm); });
+  // Klaim terkirim → jangan pasang ulang konfirmasi saat tiket hasil respons masuk.
+  document.addEventListener('htmx:beforeRequest', (e) => { if (e.target.matches?.('[data-claim-go]')) armed.delete(cardOf(e.target)?.id); });
+  document.addEventListener('htmx:load', (e) => {
+    const card = e.detail.elt?.classList?.contains('project-card') ? e.detail.elt : null;
+    if (card && armed.has(card.id)) armCard(card, armed.get(card.id), false);
+  });
+
+  // Tombol salin: <button data-copy="teks" data-copied-label="Tersalin">
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn) return;
+    navigator.clipboard?.writeText(btn.dataset.copy).catch(() => {});
+    const label = btn.querySelector('[data-copy-label]');
+    if (label) label.textContent = btn.dataset.copiedLabel || 'Tersalin';
+  });
+</script>
+<%~ block('scripts') %>
+</body>
+</html>

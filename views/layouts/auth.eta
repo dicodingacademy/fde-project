@@ -1,0 +1,15 @@
+<%/*
+  Kerangka halaman auth (login, verifikasi OTP): logo + kartu di tengah + catatan kaki.
+  Data: it.title, it.adminContactUrl (opsional → tautan "Hubungi admin program")
+*/%>
+<% layout('/layouts/base', { title: it.title, chrome: 'none' }) %>
+<main id="page-login" style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 48px 16px">
+  <section aria-labelledby="login-title" class="surface" style="width: 100%; max-width: 420px; padding: 36px 32px 32px; display: flex; flex-direction: column; gap: 22px">
+    <span class="brand"><span class="brand__mark">FDE UMKM</span><span class="brand__sub">Dicoding Elite</span></span>
+    <%~ it.body %>
+  </section>
+
+  <% if (it.adminContactUrl) { %>
+    <p style="margin: 0; font-size: 14px; color: var(--ink-2); text-align: center">Email Anda belum terdaftar? <a href="<%= it.adminContactUrl %>" style="font-weight: 600">Hubungi admin program</a></p>
+  <% } %>
+</main>
