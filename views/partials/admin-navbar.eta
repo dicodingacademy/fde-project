@@ -1,0 +1,20 @@
+<%/* Navbar admin (latar --primary). Data: AdminNavbarVM — user.name, links[{label, href, current}], logoutUrl */%>
+<header class="adm-bar">
+  <div style="max-width: 1280px; margin: 0 auto; min-height: 64px; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-size: 17px; font-weight: 800; letter-spacing: -0.02em">FDE UMKM</span>
+      <span style="font-size: 13px; font-weight: 500; color: rgb(255 255 255 / .6)">admin</span>
+    </div>
+    <nav aria-label="Navigasi admin" style="display: flex; gap: 4px; flex-grow: 1">
+      <% for (const l of it.links) { %>
+        <a class="adm-link" href="<%= l.href %>"<%~ l.current ? ' aria-current="page"' : '' %>><%= l.label %></a>
+      <% } %>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="font-size: 14px; font-weight: 600"><%= it.user.name %></span>
+      <form method="post" action="<%= it.logoutUrl %>" style="margin: 0">
+        <button type="submit" class="adm-out"><%~ h.icon('log-out', 16) %>Keluar</button>
+      </form>
+    </div>
+  </div>
+</header>

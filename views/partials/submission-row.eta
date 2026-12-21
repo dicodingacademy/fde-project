@@ -1,0 +1,52 @@
+<%/*
+  Satu baris tabel kurasi admin. Data: SubmissionRowVM.
+  - Kuota: hx-post ke urls.slots saat nilai berubah → respons = baris ini (status open/full bisa berubah) + toast.
+  - Publish: hx-post ke urls.publish, respons = baris ini dengan status terbaru (outerHTML) + toast.
+*/%>
+<%
+  const live = it.status === 'open' || it.status === 'full';
+  const pill = {
+    draft: { tone: 'draft', label: 'Draft' },
+    scheduled: { tone: 'scheduled', label: 'Scheduled' },
+    open: { tone: 'open', label: 'Open' },
+    full: { tone: 'full-admin', label: 'Full' },
+    closed: { tone: 'closed', label: 'Closed' },
+  }[it.status];
+%>
+<tr id="row-<%= it.id %>">
+  <th scope="row">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><%= it.umkm %><% if (it.isNew) { %><span style="font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--marigold); color: #2b2100">Baru</span><% } %></span>
+      <span style="font-size: 12px; font-weight: 400; color: var(--ink-3)"><%= it.pic %>, <%= it.kota %></span><span style="font-size: 12px; color: var(--ink-3)"><%= it.tallyRef %></span>
+    </div>
+  </th>
+  <td><span style="font-size: 13px; color: var(--ink-2)"><%= it.kategori %></span></td>
+  <td>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-size: 13px"><%= it.receivedDate %></span>
+      <span style="font-size: 12px; color: var(--quaternary)"><%= it.receivedTime %></span>
+    </div>
+  </td>
+  <td>
+    <%~ component('/components/input', {
+      type: 'number', name: 'maxSlots', value: it.maxSlots, style: 'width: 72px',
+      attrs: { min: it.minSlots || 1, max: 100, required: true, 'aria-label': 'Kuota slot ' + it.umkm, 'hx-post': it.urls.slots, 'hx-trigger': 'change', 'hx-target': '#row-' + it.id, 'hx-swap': 'outerHTML' },
+    }) %>
+  </td>
+  <td>
+    <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-start">
+      <%~ component('/components/status-pill', pill) %>
+      <% if (it.statusNote) { %><span style="font-size: 12px; color: var(--quaternary)"><%= it.statusNote %></span><% } %>
+    </div>
+  </td>
+  <td>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end">
+      <%~ component('/components/button', { label: 'Edit brief', variant: 'outline', size: 'sm', href: it.urls.edit }) %>
+      <%~ component('/components/button', { label: it.status === 'scheduled' ? 'Ubah jadwal' : 'Set jadwal rilis', variant: 'outline', size: 'sm', href: it.urls.schedule, disabled: live }) %>
+      <%~ component('/components/button', {
+        label: live ? 'Sudah tayang' : 'Publish sekarang', size: 'sm', disabled: live,
+        attrs: live ? null : { 'hx-post': it.urls.publish, 'hx-target': '#row-' + it.id, 'hx-swap': 'outerHTML', 'hx-confirm': 'Publish ' + it.umkm + ' ke board peserta sekarang?' },
+      }) %>
+    </div>
+  </td>
+</tr>

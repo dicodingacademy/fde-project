@@ -1,0 +1,7 @@
+<%/* Isi <tbody id="submission-rows">. Data: { rows: SubmissionRowVM[] } — juga dipakai sebagai respons filter HTMX. */%>
+<% for (const r of it.rows) { %>
+  <%~ component('/partials/submission-row', r) %>
+<% } %>
+<% if (!it.rows.length) { %>
+  <tr><td colspan="6" style="padding: 40px 16px; text-align: center; color: var(--quaternary); font-size: 14px">Tidak ada submission yang cocok.</td></tr>
+<% } %>

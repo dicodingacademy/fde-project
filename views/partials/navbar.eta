@@ -1,0 +1,43 @@
+<%/*
+  Navbar siswa. Data: NavbarVM
+    active ('projects' | 'my' | null), user { name, email, initials }, quota { used, max }, unread, links
+  Kanan: lonceng notifikasi (partials/notif-bell) + tombol inisial yang membuka popover akun
+  (nama, email, kuota, Keluar). Popover memakai atribut `popover` bawaan browser: tutup dengan
+  klik di luar atau Esc, tanpa JS. Kuota tetap #quota-pill di dalam popover → pembaruan OOB
+  setelah klaim tetap jalan.
+*/%>
+<%
+  const links = it.links || { home: '/projects', projects: '/projects', my: '/my-projects', logout: '/auth/logout' };
+%>
+<header id="site-navbar" class="topbar">
+  <div class="topbar__in">
+    <a href="<%= links.home %>" class="brand" aria-label="FDE UMKM, ke daftar proyek">
+      <span class="brand__mark">FDE UMKM</span>
+      <span class="brand__sub">Dicoding Elite</span>
+    </a>
+    <nav aria-label="Navigasi utama">
+      <a class="nv-link" href="<%= links.projects %>"<%~ it.active === 'projects' ? ' aria-current="page"' : '' %>>Daftar proyek</a>
+      <a class="nv-link" href="<%= links.my %>"<%~ it.active === 'my' ? ' aria-current="page"' : '' %>>Proyek saya</a>
+    </nav>
+    <div class="topbar__me">
+      <%~ component('/partials/notif-bell', { unread: it.unread }) %>
+      <button type="button" class="avatar-btn" popovertarget="account-pop" aria-label="Akun Anda: <%= it.user.name %>"><%= it.user.initials || 'A' %></button>
+
+      <div id="notif-pop" popover class="pop pop--notif" aria-labelledby="notif-pop-h">
+        <h2 id="notif-pop-h" class="pop__head">Notifikasi</h2>
+        <div id="notif-list"><p class="notif-empty">Memuat…</p></div>
+      </div>
+
+      <div id="account-pop" popover class="pop pop--account" aria-label="Akun">
+        <div class="acct__who">
+          <strong><%= it.user.name %></strong>
+          <% if (it.user.email) { %><span><%= it.user.email %></span><% } %>
+        </div>
+        <div class="acct__row"><%~ component('/partials/quota-pill', it.quota) %></div>
+        <form method="post" action="<%= links.logout %>" class="acct__row" style="margin: 0">
+          <button type="submit" class="acct__out"><%~ h.icon('log-out', 16) %>Keluar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

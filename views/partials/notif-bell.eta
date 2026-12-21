@@ -1,0 +1,14 @@
+<%/*
+  Lonceng notifikasi di navbar siswa. Data: { unread, oob? }
+  - Klik → popover #notif-pop terbuka (atribut popover bawaan browser) dan isinya dimuat via HTMX;
+    server menandai semua dibaca lalu mengirim ulang lonceng ini (oob) dengan unread 0.
+  - Pembungkus mem-poll lencana tiap 60 detik selama tab terlihat (tanpa menutup popover yang terbuka).
+*/%>
+<% const n = it.unread || 0; %>
+<div id="notif-bell"<%~ it.oob ? ' hx-swap-oob="true"' : '' %> hx-get="/notifications/badge" hx-trigger="every 60s [document.visibilityState === 'visible']" hx-swap="outerHTML">
+  <button type="button" class="icon-btn" popovertarget="notif-pop" hx-get="/notifications" hx-target="#notif-list" hx-swap="innerHTML"
+    aria-label="Notifikasi<%= n ? ', ' + n + ' belum dibaca' : '' %>">
+    <%~ h.icon('bell', 20) %>
+    <% if (n) { %><span class="icon-btn__badge" aria-hidden="true"><%= n > 9 ? '9+' : n %></span><% } %>
+  </button>
+</div>

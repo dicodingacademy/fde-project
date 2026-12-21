@@ -1,0 +1,7 @@
+<%/*
+  Kuota di navbar siswa. Data: { used, max, oob? }
+  oob: true → dikirim bersama respons klaim untuk memperbarui navbar (hx-swap-oob).
+*/%>
+<div id="quota-pill"<%~ it.oob ? ' hx-swap-oob="true"' : '' %> aria-live="polite" class="<%= h.cx('quota', it.used >= it.max && 'quota--full') %>">
+  <span>Kuota proyek</span><strong><%= it.used %>/<%= it.max %></strong><span class="sr-only">terpakai</span>
+</div>

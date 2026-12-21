@@ -1,0 +1,52 @@
+<%/*
+  Satu baris review proposal. Data: ProposalRowVM.
+  Setujui / minta revisi via HTMX → baris ini diganti (outerHTML) + toast OOB.
+*/%>
+<% const swap = { 'hx-target': '#' + it.domId, 'hx-swap': 'outerHTML' }; %>
+<tr id="<%= it.domId %>">
+  <th scope="row"><span class="cell-strong"><%= it.student.name %></span><span class="cell-sub"><%= it.student.email %><%= it.student.cohort ? ' · ' + it.student.cohort : '' %></span></th>
+  <td><a class="cell-strong" href="<%= it.project.href %>" style="text-decoration: none"><%= it.project.businessName %></a><span class="cell-sub"><%= it.project.title %></span></td>
+  <td>
+    <%~ component('/components/status-pill', it.pill) %>
+    <span class="cell-sub" style="margin-top: 6px"><% if (it.dueIso) { %>Sisa <span data-countdown="<%= it.dueIso %>"><%= h.fmtCountdown(it.dueIso) %></span><br><% } %><%= it.timing %></span>
+  </td>
+  <td>
+    <% if (it.docUrl) { %>
+      <a href="<%= it.docUrl %>" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; text-decoration: none">Buka dokumen <%~ h.icon('external-link', 12) %></a>
+      <p class="prow-summary" style="margin: 6px 0 0" title="<%= it.summary %>"><%= it.summary %></p>
+    <% } else { %>
+      <span style="font-size: 13px; color: var(--quaternary)">—</span>
+    <% } %>
+    <% if (it.adminNote) { %><span class="cell-sub" style="margin-top: 6px; white-space: pre-line"><strong>Catatan:</strong> <%= it.adminNote %></span><% } %>
+    <% if (it.meta) { %><span class="cell-sub" style="margin-top: 4px"><%= it.meta %></span><% } %>
+  </td>
+  <td style="text-align: right">
+    <% if (it.canApprove || it.canRevise || it.canReject) { %>
+      <div class="prow-actions">
+        <% if (it.canApprove) { %>
+          <form method="post" action="<%= it.urls.approve %>" hx-post="<%= it.urls.approve %>"<%~ h.attrs(swap) %> style="margin: 0; width: auto">
+            <%~ component('/components/button', { label: 'Setujui', icon: 'check', type: 'submit', size: 'sm' }) %>
+          </form>
+        <% } %>
+        <% if (it.canRevise) { %>
+          <details>
+            <summary class="ds-btn ds-btn--outline ds-btn--sm">Minta revisi</summary>
+            <form method="post" action="<%= it.urls.revise %>" hx-post="<%= it.urls.revise %>"<%~ h.attrs(swap) %> style="margin-top: 8px">
+              <textarea class="ds-input ds-textarea" name="note" rows="3" required placeholder="Apa yang perlu diperbaiki?" aria-label="Catatan revisi"></textarea>
+              <%~ component('/components/button', { label: 'Kirim permintaan revisi', type: 'submit', variant: 'destructive', size: 'sm' }) %>
+            </form>
+          </details>
+        <% } %>
+        <% if (it.canReject) { %>
+          <details>
+            <summary class="ds-btn ds-btn--ghost ds-btn--sm">Tolak</summary>
+            <form method="post" action="<%= it.urls.reject %>" hx-post="<%= it.urls.reject %>"<%~ h.attrs(swap) %> hx-confirm="Tolak proposal ini? Slot peserta dilepas kembali ke board dan tidak bisa dibatalkan." style="margin-top: 8px">
+              <textarea class="ds-input ds-textarea" name="note" rows="3" required placeholder="Alasan penolakan (dikirim ke peserta)" aria-label="Alasan penolakan"></textarea>
+              <%~ component('/components/button', { label: 'Tolak & lepas slot', type: 'submit', variant: 'destructive', size: 'sm' }) %>
+            </form>
+          </details>
+        <% } %>
+      </div>
+    <% } %>
+  </td>
+</tr>

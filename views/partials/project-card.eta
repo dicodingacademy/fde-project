@@ -1,0 +1,59 @@
+<%/*
+  Tiket proyek di board. Data: ProjectCardVM (+ live?: boolean, oob?: boolean).
+  Badan tiket = brief singkat (seluruh badan bisa diklik ke detail); stub = sisa slot + tombol ambil.
+  - id="project-<id>" + sse-swap="project-<id>": siaran SSE dengan nama event ini mengganti tiket (outerHTML).
+  - Klaim dua langkah di stub: "Ambil proyek" (data-claim-arm) membuka konfirmasi "Ya, ambil" / "Batal"
+    selama 6 detik (JS di base.eta); "Ya, ambil" yang mengirim klaim. Pengganti dialog confirm() browser.
+  - Tombol klaim: hx-post ke claim.url dengan hx-target="body" + hx-swap="none"; respons berisi tiket ini
+    sebagai OOB (oob: true) + toast + kuota. Target sengaja bukan tiket itu sendiri: siaran SSE untuk
+    klaim yang sama bisa mengganti tiket lebih dulu, dan htmx membuang swap ke elemen yang sudah terlepas.
+  Data kontak UMKM TIDAK PERNAH ada di VM ini.
+*/%>
+<% const c = it.claim; const owned = !!c.href; %>
+<article id="project-<%= it.id %>"<%~ it.oob ? ' hx-swap-oob="true"' : '' %> sse-swap="project-<%= it.id %>" hx-swap="outerHTML"
+  class="<%= h.cx('project-card', it.live && 'is-live-updated') %>" data-status="<%= it.status %>"<%~ owned ? ' data-owned' : '' %>
+  aria-label="<%= it.umkm %>: <%= it.slotText %>">
+  <div class="ticket__body">
+    <h3 class="ticket__title"><a href="<%= it.href %>"><%= it.umkm %></a></h3>
+    <% if (it.ringkasan) { %><p class="ticket__summary clamp-3"><%= it.ringkasan %></p><% } %>
+    <dl class="ticket__fields">
+      <div><dt>Kategori</dt><dd><%= it.kategori %></dd></div>
+      <div><dt>Lokasi</dt><dd><%= it.kota %></dd></div>
+    </dl>
+    <% if (it.tags.length) { %>
+      <ul class="project-card__tags" aria-label="Hasil yang diharapkan">
+        <% for (const tag of it.tags) { %><li><%= tag %></li><% } %>
+      </ul>
+    <% } %>
+  </div>
+
+  <div class="ticket__stub">
+    <% if (it.status === 'soon') { %>
+      <span class="ticket__small">Dibuka <%= it.stub.small %></span>
+      <span class="ticket__big"><%= it.stub.big %></span>
+      <span class="ticket__small">WIB</span>
+      <% if (it.releaseIso) { %><span class="ticket__countdown" data-release="<%= it.releaseIso %>" data-release-within="3600" hidden></span><% } %>
+    <% } else { %>
+      <span class="ticket__big"><%= it.stub.big %></span>
+      <span class="ticket__small">slot tersisa<br><%= it.status === 'full' ? 'kuota penuh' : it.stub.small %></span>
+    <% } %>
+    <% if (owned) { %>
+      <%~ component('/components/button', { label: 'Lihat', href: c.href, size: 'sm' }) %>
+    <% } else if (c.url) { %>
+      <div class="claim2">
+        <%~ component('/components/button', { label: c.label, attrs: { 'data-claim-arm': '', 'aria-expanded': 'false' } }) %>
+        <div class="claim2__confirm" data-claim-confirm hidden>
+          <span class="claim2__note"><%= c.confirm %></span>
+          <%~ component('/components/button', {
+            label: 'Ya, ambil',
+            class: 'claim2__go',
+            attrs: { 'hx-post': c.url, 'hx-target': 'body', 'hx-swap': 'none', 'hx-disabled-elt': 'this', 'data-claim-go': '' },
+          }) %>
+          <button type="button" class="claim2__cancel" data-claim-cancel>Batal</button>
+        </div>
+      </div>
+    <% } else { %>
+      <% if (it.status !== 'full') { %><span class="stub-note"><%= c.label %></span><% } %>
+    <% } %>
+  </div>
+</article>

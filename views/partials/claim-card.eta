@@ -1,0 +1,57 @@
+<%/*
+  Panel klaim di samping brief = stub tiket besar. Data: ClaimCardVM.
+  Seluruh <aside id="claim-card"> di-swap (outerHTML) oleh setiap aksi:
+    idle     → [Ambil proyek ini]  hx-get urls.confirm   → state confirm
+    confirm  → [Batal] hx-get urls.cancel → idle · [Ya, ambil] hx-post urls.claim → done / idle+error
+    done     → milik Anda, tautan ke Proyek saya
+    blocked  → tidak bisa diambil (blockedLabel + note), mis. kuota penuh / belum dibuka / batas tercapai
+*/%>
+<%
+  const left = Math.max(0, it.slots.max - it.slots.taken);
+  const swap = { 'hx-target': '#claim-card', 'hx-swap': 'outerHTML' };
+  const tone = it.state === 'done' ? 'owned' : it.state === 'blocked' || left === 0 ? 'muted' : 'open';
+%>
+<aside id="claim-card" aria-label="Ambil proyek" class="claim-stub" data-tone="<%= tone %>">
+  <div class="claim-stub__top">
+    <span class="claim-stub__big"><%= left %><small>/<%= it.slots.max %></small></span>
+    <span class="claim-stub__label"><%= it.state === 'done' ? 'Tiket Anda' : 'slot tersisa' %></span>
+  </div>
+  <div class="claim-stub__perf" aria-hidden="true"></div>
+
+  <div class="claim-stub__body">
+    <% if (it.facts.length) { %>
+      <dl>
+        <% for (const f of it.facts) { %><div><dt><%= f.label %></dt><dd><%= f.value %></dd></div><% } %>
+      </dl>
+    <% } %>
+
+    <% if (it.error) { %><div role="alert" class="alert alert--error"><%= it.error %></div><% } %>
+
+    <% if (it.state === 'idle') { %>
+      <%~ component('/components/button', { label: 'Ambil proyek ini', size: 'lg', block: true, h: 48, attrs: { 'hx-get': it.urls.confirm, ...swap } }) %>
+      <p class="claim-stub__note"><%= it.note || ('Kuota Anda ' + it.quota.used + '/' + it.quota.max + '. Klaim tidak bisa dibatalkan sendiri.') %></p>
+
+    <% } else if (it.state === 'confirm') { %>
+      <form class="confirm" hx-post="<%= it.urls.claim %>" hx-target="#claim-card" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+        <strong>Ambil proyek ini?</strong>
+        <p>Kuota Anda jadi <%= it.quota.used + 1 %>/<%= it.quota.max %>. Pembatalan hanya bisa dilakukan admin.</p>
+        <% if (it.proposalHours) { %><p>Setelah mengambil, kirim proposal dalam <strong><%= it.proposalHours %> jam</strong>. Lewat dari itu, slot dilepas otomatis.</p><% } %>
+        <div class="confirm__actions">
+          <%~ component('/components/button', { label: 'Batal', variant: 'outline', size: 'lg', block: true, attrs: { 'hx-get': it.urls.cancel, ...swap } }) %>
+          <%~ component('/components/button', { label: 'Ya, ambil', type: 'submit', size: 'lg', block: true }) %>
+        </div>
+      </form>
+
+    <% } else if (it.state === 'done') { %>
+      <div role="status" style="display: flex; flex-direction: column; gap: 8px">
+        <strong style="font-size: 16px"><%= it.doneTitle || 'Proyek berhasil diambil' %></strong>
+        <p class="claim-stub__note" style="color: var(--ink-2)"><% if (it.proposalHours && !it.doneTitle) { %>Kirim proposal dalam <%= it.proposalHours %> jam dari halaman Proyek saya, atau slot dilepas otomatis. <% } %>Kontak PIC UMKM terbuka setelah proposal disetujui.</p>
+      </div>
+      <%~ component('/components/button', { label: 'Buka Proyek saya', href: it.urls.myProjects, size: 'lg', block: true, h: 48 }) %>
+
+    <% } else { %>
+      <%~ component('/components/button', { label: it.blockedLabel || 'Tidak tersedia', size: 'lg', block: true, h: 48, disabled: true }) %>
+      <% if (it.note) { %><p class="claim-stub__note"><%= it.note %></p><% } %>
+    <% } %>
+  </div>
+</aside>

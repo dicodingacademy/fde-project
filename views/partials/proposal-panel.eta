@@ -1,0 +1,58 @@
+<%/*
+  Panel proposal di kartu Proyek saya. Data: ProposalPanelVM.
+  Form dikirim via HTMX → server membalas panel ini lagi (outerHTML) + toast OOB.
+  Tanpa JS: form biasa → redirect ke /my-projects dengan flash.
+*/%>
+<% const f = it.form; %>
+<section id="<%= it.domId %>" class="proposal proposal--<%= it.state %>" aria-labelledby="<%= it.domId %>-h">
+  <div class="proposal__head">
+    <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <h3 id="<%= it.domId %>-h" class="proposal__title"><%= it.title %></h3>
+      </div>
+      <p class="proposal__msg"><%= it.message %></p>
+    </div>
+    <% if (it.due) { %>
+      <div class="proposal__due">
+        <span class="label-xs"><%= it.state === 'revision' ? 'Sisa waktu kirim ulang' : 'Sisa waktu kirim proposal' %></span>
+        <strong data-countdown="<%= it.due.iso %>"><%= it.due.remaining %></strong>
+        <span style="font-size: 12px; color: var(--muted-foreground)">Batas: <%= it.due.text %></span>
+      </div>
+    <% } %>
+  </div>
+
+  <% if (it.adminNote && it.state !== 'submitted') { %>
+    <div class="proposal__note" role="note"><strong style="font-weight: 600">Catatan admin:</strong>
+<%= it.adminNote %></div>
+  <% } %>
+
+  <% if (it.submitted && !it.formOpen) { %>
+    <div class="proposal__card">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline">
+        <a href="<%= it.submitted.docUrl %>" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; text-decoration: none">Buka dokumen proposal <%~ h.icon('external-link', 14) %></a>
+        <span style="font-size: 12px; color: var(--quaternary)">Dikirim <%= it.submitted.at %></span>
+      </div>
+      <p class="proposal__summary"><%= it.submitted.summary %></p>
+    </div>
+  <% } %>
+
+  <% if (it.state !== 'approved') { %>
+    <% const formHtml = () => { %>
+      <form method="post" action="<%= it.submitUrl %>" hx-post="<%= it.submitUrl %>" hx-target="#<%= it.domId %>" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+        <%~ component('/components/field', { label: 'Tautan dokumen proposal', name: 'docUrl', type: 'url', value: f.docUrl, hint: 'Google Docs/Drive/Notion. Pastikan aksesnya "siapa pun yang memiliki link dapat melihat".', id: it.domId + '-doc', attrs: { required: true, placeholder: 'https://docs.google.com/…' } }) %>
+        <%~ component('/components/field', { label: 'Ringkasan solusi & rencana kerja', name: 'summary', rows: 5, value: f.summary, hint: 'Minimal ' + it.summaryMin + ' karakter: masalah yang diselesaikan, solusi yang diusulkan, dan timeline singkat.', id: it.domId + '-sum', attrs: { required: true, minlength: it.summaryMin, maxlength: 3000 } }) %>
+        <div>
+          <%~ component('/components/button', { label: it.submitted ? 'Kirim ulang proposal' : 'Kirim proposal', icon: 'upload-cloud', type: 'submit', size: 'lg' }) %>
+        </div>
+      </form>
+    <% } %>
+    <% if (it.formOpen) { %>
+      <% formHtml() %>
+    <% } else { %>
+      <details>
+        <summary>Perbarui proposal</summary>
+        <% formHtml() %>
+      </details>
+    <% } %>
+  <% } %>
+</section>

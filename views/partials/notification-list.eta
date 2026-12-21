@@ -1,0 +1,19 @@
+<%/*
+  Isi popover lonceng. Data: { items: NotificationVM[] }
+  Penanda kiri mengikuti jenis: disetujui (hijau), revisi/pengingat (kuning), ditolak/hangus (merah).
+*/%>
+<% if (!it.items.length) { %>
+  <p class="notif-empty">Belum ada notifikasi. Kabar soal proposal dan slot Anda akan muncul di sini.</p>
+<% } else { %>
+  <ul class="notif-list">
+    <% for (const n of it.items) { %>
+      <li class="<%= h.cx('notif', 'notif--' + n.kind, n.unread && 'is-unread') %>">
+        <% if (n.href) { %><a class="notif__link" href="<%= n.href %>"><% } else { %><div class="notif__link"><% } %>
+          <span class="notif__title"><%= n.title %><% if (n.unread) { %><span class="sr-only"> (baru)</span><% } %></span>
+          <span class="notif__body"><%= n.body %></span>
+          <span class="notif__when"><%= n.when %></span>
+        <% if (n.href) { %></a><% } else { %></div><% } %>
+      </li>
+    <% } %>
+  </ul>
+<% } %>

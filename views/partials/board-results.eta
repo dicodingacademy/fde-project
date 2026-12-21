@@ -1,0 +1,25 @@
+<%/*
+  Hasil board (jumlah + grid tiket + empty state). Target swap filter HTMX: #project-results (outerHTML).
+  Data: BoardResultsVM — projects[], total, resetUrl
+  #project-grid juga menjadi target SSE "project-new" (tiket baru disisipkan di awal).
+*/%>
+<div id="project-results" style="display: flex; flex-direction: column; gap: 16px">
+  <div class="results-meta">
+    <p aria-live="polite" style="margin: 0"><strong><%= it.projects.length %></strong> dari <%= it.total %> proyek</p>
+    <span class="live">Sisa slot diperbarui langsung</span>
+  </div>
+
+  <section id="project-grid" class="project-grid" aria-label="Daftar proyek" sse-swap="project-new" hx-swap="afterbegin">
+    <% for (const p of it.projects) { %>
+      <%~ component('/partials/project-card', p) %>
+    <% } %>
+  </section>
+
+  <% if (!it.projects.length) { %>
+    <div class="empty">
+      <h2>Tidak ada proyek dengan filter ini</h2>
+      <p>Hapus kata kunci atau pilih kategori lain untuk melihat proyek yang tersedia.</p>
+      <%~ component('/components/button', { label: 'Tampilkan semua proyek', variant: 'outline', href: it.resetUrl }) %>
+    </div>
+  <% } %>
+</div>
