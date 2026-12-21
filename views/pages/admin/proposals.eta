@@ -1,0 +1,36 @@
+<% layout('/layouts/base', { title: it.title, chrome: 'admin', navbar: it.navbar }) %>
+<%/* Data: AdminProposalsPageVM. */%>
+<main class="page page--wide">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 class="page-title">Review proposal</h1>
+    <p class="page-lead">Peserta wajib mengirim proposal dalam <%= it.windowHours %> jam setelah mengambil slot; jika tidak, slot dilepas otomatis dan kembali ke board. Persetujuan dan permintaan revisi dikirim ke email peserta.</p>
+  </div>
+
+  <nav class="filter-tabs" aria-label="Filter status proposal">
+    <% for (const o of it.filter.options) { %>
+      <a class="filter-tab" href="/admin/proposals?status=<%= o.value %>"<%~ o.value === it.filter.current ? ' aria-current="page"' : '' %>><%= o.label %><span class="filter-tab__n"><%= o.count %></span></a>
+    <% } %>
+  </nav>
+
+  <section class="surface" style="overflow: hidden">
+    <div style="overflow-x: auto">
+      <table class="t" style="min-width: 1040px">
+        <thead>
+          <tr>
+            <th scope="col">Peserta</th>
+            <th scope="col">Proyek / UMKM</th>
+            <th scope="col">Status</th>
+            <th scope="col">Proposal</th>
+            <th scope="col" style="text-align: right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const r of it.rows) { %><%~ component('/partials/proposal-row', r) %><% } %>
+          <% if (!it.rows.length) { %>
+            <tr><td colspan="5" style="padding: 40px 16px; text-align: center; color: var(--quaternary); font-size: 14px">Tidak ada proposal di kategori ini.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

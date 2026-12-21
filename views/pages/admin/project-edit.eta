@@ -1,0 +1,178 @@
+<% layout('/layouts/base', { title: it.title, chrome: 'admin', navbar: it.navbar }) %>
+<%/*
+  Kurasi satu submission. Data: project, contact, allocations, row (SubmissionRowVM untuk pill status),
+  rawJson (payload Tally mentah), flash.
+  Semua isian "Brief publik" tampil ke peserta; bagian "Kontak PIC" hanya di Proyek saya milik siswa yang mengklaim.
+*/%>
+<%
+  const p = it.project;
+  const c = it.contact || {};
+  const r = it.row;
+  const live = p.status === 'open' || p.status === 'full';
+  const pill = { draft: ['draft', 'Draft'], scheduled: ['scheduled', 'Scheduled'], open: ['open', 'Open'], full: ['full-admin', 'Full'], closed: ['closed', 'Closed'] }[p.status];
+  const card = 'surface surface--2xl';
+%>
+<main class="page page--wide">
+  <nav aria-label="Breadcrumb">
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px">
+      <li style="display: inline-flex; align-items: center; gap: 4px"><%~ h.icon('chevron-left', 16) %><a class="crumb" href="/admin/projects">Kurasi submission</a></li>
+      <li aria-hidden="true" style="color: var(--border)">/</li>
+      <li aria-current="page" style="font-weight: 500"><%= p.businessName %></li>
+    </ol>
+  </nav>
+
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <%~ component('/components/status-pill', { tone: pill[0], label: pill[1] }) %>
+        <% if (r.statusNote) { %><span style="font-size: 13px; color: var(--quaternary)"><%= r.statusNote %></span><% } %>
+      </div>
+      <h1 class="page-title"><%= p.title %></h1>
+      <div class="meta-row">
+        <span><%~ h.icon('store', 16) %><%= p.businessName %></span>
+        <span><%~ h.icon('calendar-days', 16) %>Masuk <%= r.receivedDate %>, <%= r.receivedTime %></span>
+        <span><%= r.tallyRef %></span>
+      </div>
+    </div>
+    <% if (live) { %>
+      <%~ component('/components/button', { label: 'Lihat di board', icon: 'external-link', variant: 'outline', size: 'lg', href: '/projects/' + p.id }) %>
+    <% } %>
+  </div>
+
+  <section aria-labelledby="h-banner" class="<%= card %>" style="padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: center">
+    <div class="banner-slot">
+      <% if (p.bannerUrl) { %>
+        <img src="<%= p.bannerUrl %>" alt="Foto banner <%= p.businessName %> saat ini" loading="lazy" onerror="this.onerror=null;this.src='<%= it.bannerDefault %>'">
+      <% } else { %>
+        <img src="<%= it.bannerDefault %>" alt="" loading="lazy">
+        <span class="banner-slot__note">Motif bawaan, belum ada foto</span>
+      <% } %>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="h-banner" class="form-section__title">Foto banner</h2>
+      <p class="form-section__lead" style="margin: 0">Biasanya terisi otomatis dari form Tally. Tanpa foto, halaman detail memakai motif batik bawaan seperti di samping. Pakai foto usaha, produk, atau tempatnya, bukan logo. JPG, PNG, atau WebP, maksimal 5 MB, idealnya mendatar (16:7).</p>
+      <form method="post" action="/admin/projects/<%= p.id %>/banner" enctype="multipart/form-data" style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <label for="banner-file" class="sr-only">Pilih file foto</label>
+        <input id="banner-file" type="file" name="banner" accept="image/jpeg,image/png,image/webp" required class="ds-input" style="flex: 1 1 260px; padding: 7px 10px">
+        <%~ component('/components/button', { label: p.bannerUrl ? 'Ganti foto' : 'Unggah foto', type: 'submit' }) %>
+      </form>
+      <% if (p.bannerUrl) { %>
+        <form method="post" action="/admin/projects/<%= p.id %>/banner/delete" style="margin: 0" onsubmit="return confirm('Hapus foto banner proyek ini?')">
+          <%~ component('/components/button', { label: 'Hapus foto', type: 'submit', variant: 'destructive', size: 'sm' }) %>
+        </form>
+      <% } %>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <form method="post" action="/admin/projects/<%= p.id %>" class="<%= card %>" style="flex: 999 1 560px; min-width: 0; margin: 0; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+      <section class="form-section" aria-labelledby="h-kartu">
+        <h2 id="h-kartu" class="form-section__title">Kartu board</h2>
+        <p class="form-section__lead">Tampil di daftar proyek untuk semua peserta.</p>
+        <div class="form-grid">
+          <%~ component('/components/field', { label: 'Judul proyek', name: 'title', value: p.title, span: true, attrs: { required: true } }) %>
+          <%~ component('/components/field', { label: 'Nama UMKM', name: 'businessName', value: p.businessName, attrs: { required: true } }) %>
+          <%~ component('/components/field', { label: 'Kategori solusi', name: 'category', value: p.category, hint: 'Mis. Website/Company Profile, Kasir/POS, Otomasi & AI, Inventaris.', attrs: { list: 'kategori-list' } }) %>
+          <%~ component('/components/field', { label: 'Lokasi', name: 'location', value: p.location, attrs: { placeholder: 'Sleman, DI Yogyakarta' } }) %>
+          <%~ component('/components/field', { label: 'Kuota slot', name: 'maxSlots', type: 'number', value: p.maxSlots, hint: 'Tidak boleh di bawah slot terisi (' + p.takenSlots + ').', attrs: { min: Math.max(1, p.takenSlots), max: 100, required: true } }) %>
+          <%~ component('/components/field', { label: 'Tag deliverable', name: 'tags', value: (p.tags || []).join(', '), span: true, hint: 'Pisahkan dengan koma, maks. 8. Mis. Landing page, Katalog produk, SEO lokal.' }) %>
+          <%~ component('/components/field', { label: 'Ringkasan kartu', name: 'summary', value: p.summary, rows: 3, span: true, hint: 'Dipotong 3 baris di kartu.' }) %>
+        </div>
+        <datalist id="kategori-list">
+          <option value="Website/Company Profile"></option><option value="Kasir/POS"></option><option value="Otomasi & AI"></option><option value="Inventaris"></option>
+        </datalist>
+      </section>
+
+      <section class="form-section" aria-labelledby="h-brief">
+        <h2 id="h-brief" class="form-section__title">Brief lengkap</h2>
+        <p class="form-section__lead">Tampil di halaman detail proyek. Bagian yang kosong tidak ditampilkan.</p>
+        <div class="form-grid">
+          <%~ component('/components/field', { label: 'Profil UMKM', name: 'profile', value: p.profile, rows: 4, span: true }) %>
+          <%~ component('/components/field', { label: 'Fakta usaha', name: 'businessFacts', value: p.businessFacts, rows: 4, span: true, mono: true, hint: 'Satu per baris, format "Label: nilai". Mis. Berdiri sejak: 2019' }) %>
+          <%~ component('/components/field', { label: 'Latar belakang masalah (kutipan dari formulir)', name: 'problem', value: p.problem, rows: 4, span: true }) %>
+          <%~ component('/components/field', { label: 'Catatan kurator', name: 'problemNote', value: p.problemNote, rows: 3, span: true, hint: 'Konteks tambahan di bawah kutipan.' }) %>
+          <%~ component('/components/field', { label: 'Tujuan solusi digital', name: 'needs', value: p.needs, rows: 4, span: true, hint: 'Satu tujuan per baris.' }) %>
+          <%~ component('/components/field', { label: 'Ekspektasi output', name: 'outputs', value: p.outputs, rows: 4, span: true, mono: true, hint: 'Satu per baris, format "Judul: deskripsi". Mis. Website responsif: Beranda, katalog, kontak.' }) %>
+          <%~ component('/components/field', { label: 'Batas pengerjaan', name: 'deadline', type: 'date', value: p.deadline }) %>
+          <%~ component('/components/field', { label: 'Estimasi durasi', name: 'duration', value: p.duration, attrs: { placeholder: '6 minggu' } }) %>
+          <%~ component('/components/field', { label: 'Format kerja', name: 'workFormat', value: p.workFormat, attrs: { placeholder: 'Tim, maks. 3 orang' } }) %>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="h-kontak">
+        <h2 id="h-kontak" class="form-section__title"><%~ h.icon('lock', 16) %>Kontak PIC UMKM</h2>
+        <p class="form-section__lead">Hanya terlihat oleh peserta yang sudah mengambil proyek ini (halaman Proyek saya).</p>
+        <div class="form-grid">
+          <%~ component('/components/field', { label: 'Nama PIC', name: 'picName', value: c.picName }) %>
+          <%~ component('/components/field', { label: 'Peran & jam kontak', name: 'picRole', value: c.picRole, attrs: { placeholder: 'Pemilik · bersedia dihubungi 09:00–17:00 WIB' } }) %>
+          <%~ component('/components/field', { label: 'WhatsApp', name: 'whatsapp', value: c.whatsapp, type: 'tel', attrs: { placeholder: '0812xxxxxxx' } }) %>
+          <%~ component('/components/field', { label: 'Email', name: 'email', value: c.email, type: 'email' }) %>
+          <%~ component('/components/field', { label: 'Alamat usaha', name: 'address', value: c.address, rows: 2, span: true }) %>
+          <%~ component('/components/field', { label: 'Tautan Google Maps', name: 'mapsUrl', value: c.mapsUrl, type: 'url', hint: 'Kosongkan untuk memakai pencarian alamat otomatis.' }) %>
+          <%~ component('/components/field', { label: 'Nama grup koordinasi', name: 'groupName', value: c.groupName, attrs: { placeholder: 'FDE · ' + p.businessName } }) %>
+          <%~ component('/components/field', { label: 'Tautan grup koordinasi', name: 'groupUrl', value: c.groupUrl, type: 'url', span: true, attrs: { placeholder: 'https://chat.whatsapp.com/…' } }) %>
+          <%~ component('/components/field', { label: 'Catatan untuk peserta', name: 'notes', value: c.notes, rows: 2, span: true }) %>
+        </div>
+      </section>
+
+      <div style="display: flex; justify-content: flex-end; gap: 8px; padding-top: 20px; border-top: 1px solid var(--border)">
+        <%~ component('/components/button', { label: 'Batal', variant: 'outline', size: 'lg', href: '/admin/projects' }) %>
+        <%~ component('/components/button', { label: 'Simpan perubahan', type: 'submit', size: 'lg' }) %>
+      </div>
+    </form>
+
+    <aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 24px">
+      <section id="rilis" aria-labelledby="h-rilis" class="<%= card %>" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="h-rilis" style="margin: 0; font-size: 16px; font-weight: 600">Rilis ke peserta</h2>
+        <% if (live) { %>
+          <div class="alert alert--success">Tayang sejak <%= h.fmtDateTimeLong(p.publishedAt) %>. Slot terisi <%= p.takenSlots %>/<%= p.maxSlots %>.</div>
+        <% } else { %>
+          <form method="post" action="/admin/projects/<%= p.id %>/publish" style="margin: 0" onsubmit="return confirm('Publish proyek ini ke board peserta sekarang?')">
+            <%~ component('/components/button', { label: 'Publish sekarang', type: 'submit', size: 'lg', block: true, h: 44 }) %>
+          </form>
+          <form method="post" action="/admin/projects/<%= p.id %>/schedule" style="margin: 0; display: flex; flex-direction: column; gap: 8px">
+            <label class="field__label" for="releaseAt">Atau jadwalkan rilis (WIB)</label>
+            <%~ component('/components/input', { id: 'releaseAt', name: 'releaseAt', type: 'datetime-local', value: h.toLocalInput(p.releaseAt), attrs: { required: true } }) %>
+            <%~ component('/components/button', { label: p.status === 'scheduled' ? 'Ubah jadwal' : 'Jadwalkan rilis', type: 'submit', variant: 'outline', size: 'lg', block: true }) %>
+            <span class="field__hint">Proyek terjadwal tampil di board sebagai "Segera rilis" dan bisa diklaim mulai waktu ini.</span>
+          </form>
+        <% } %>
+        <div style="display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border)">
+            <% if (p.status !== 'draft') { %>
+              <form method="post" action="/admin/projects/<%= p.id %>/draft" style="margin: 0; flex: 1" onsubmit="return confirm('Kembalikan ke draft? Proyek hilang dari board.')">
+                <%~ component('/components/button', { label: 'Ke draft', type: 'submit', variant: 'outline', size: 'sm', block: true }) %>
+              </form>
+            <% } %>
+            <% if (p.status !== 'closed') { %>
+              <form method="post" action="/admin/projects/<%= p.id %>/close" style="margin: 0; flex: 1" onsubmit="return confirm('Tutup proyek ini dari board?')">
+                <%~ component('/components/button', { label: 'Tutup proyek', type: 'submit', variant: 'destructive', size: 'sm', block: true }) %>
+              </form>
+            <% } %>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-alokasi" class="<%= card %>" style="padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="h-alokasi" style="margin: 0; font-size: 16px; font-weight: 600">Peserta teralokasi</h2>
+        <% if (it.allocations.length) { %>
+          <ul class="side-list">
+            <% for (const a of it.allocations) { %>
+              <li>
+                <span style="min-width: 0"><strong style="font-weight: 600"><%= a.studentName || a.studentEmail %></strong><span class="field__hint" style="display: block"><%= a.studentEmail %> · <%= h.fmtShortDate(a.claimedAt) %></span></span>
+                <%~ component('/components/status-pill', a.status === 'active' ? { tone: 'progress', label: 'Aktif' } : a.status === 'completed' ? { tone: 'open', label: 'Selesai' } : { tone: 'full', label: 'Batal' }) %>
+              </li>
+            <% } %>
+          </ul>
+        <% } else { %>
+          <p style="margin: 0; font-size: 14px; color: var(--quaternary)">Belum ada peserta yang mengambil proyek ini.</p>
+        <% } %>
+      </section>
+
+      <% if (it.rawJson) { %>
+        <details class="<%= card %>" style="padding: 20px 24px">
+          <summary style="cursor: pointer; font-size: 16px; font-weight: 600">Payload mentah Tally</summary>
+          <pre class="raw-json" style="margin-top: 12px"><%= it.rawJson %></pre>
+        </details>
+      <% } %>
+    </aside>
+  </div>
+</main>

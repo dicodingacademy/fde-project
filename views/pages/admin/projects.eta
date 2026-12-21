@@ -1,0 +1,61 @@
+<% layout('/layouts/base', { title: 'Kurasi submission', chrome: 'admin', navbar: it.navbar }) %>
+<%/*
+  Data: AdminProjectsPageVM.
+  Pencarian & filter status → hx-get actionUrl, server membalas baris <tr> saja ke #submission-rows.
+*/%>
+<% const f = it.filter; %>
+<main id="page-admin-projects" class="page page--wide">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="page-title">Kurasi submission proyek</h1>
+      <p class="page-lead">Submission UMKM masuk otomatis dari webhook Tally. Atur kuota, jadwal rilis, lalu publish ke peserta.</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--quaternary)"><span class="dot" style="background: <%= it.webhook.active ? 'var(--go)' : 'var(--alarm)' %>"></span>Webhook Tally <%= it.webhook.active ? 'aktif' : 'tidak aktif' %>, <%= it.webhook.lastSync %></span>
+      <% if (it.syncUrl) { %>
+        <%~ component('/components/button', { label: 'Sinkronkan Tally', icon: 'refresh-cw', variant: 'outline', size: 'lg', attrs: { 'hx-post': it.syncUrl, 'hx-swap': 'none', 'hx-disabled-elt': 'this' } }) %>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <% for (const s of it.stats) { %>
+      <div><span><%= s.label %></span><strong><%= s.value %></strong><em><%= s.note %></em></div>
+    <% } %>
+  </div>
+
+  <section aria-labelledby="h-tabel" class="surface" style="overflow: hidden">
+    <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border)">
+      <h2 id="h-tabel" style="margin: 0; font-size: 16px; font-weight: 800">Submission <span class="num" style="font-size: 20px; color: var(--ink-3); margin-left: 4px"><%= it.total %></span></h2>
+      <form role="search" action="<%= it.actionUrl %>" method="get"
+        hx-get="<%= it.actionUrl %>" hx-target="#submission-rows" hx-swap="innerHTML"
+        hx-trigger="input changed delay:300ms from:#adm-q, change" hx-push-url="true"
+        style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <label for="adm-q" class="sr-only">Cari submission</label>
+        <%~ component('/components/input', { id: 'adm-q', name: 'q', type: 'search', value: f.q, placeholder: 'Cari nama UMKM atau ID Tally', style: 'width: 280px' }) %>
+        <div role="group" aria-label="Filter status" class="seg seg--sm">
+          <% for (const o of f.options) { %>
+            <label class="seg__item"><input type="radio" name="status" value="<%= o.value %>"<%~ f.status === o.value ? ' checked' : '' %>><%= o.label %></label>
+          <% } %>
+        </div>
+      </form>
+    </div>
+    <div style="overflow-x: auto">
+      <table class="t" style="min-width: 1120px">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 22%">Nama UMKM</th>
+            <th scope="col" style="width: 12%">Kategori</th>
+            <th scope="col" style="width: 11%">Tanggal masuk</th>
+            <th scope="col" style="width: 8%">Kuota slot</th>
+            <th scope="col" style="width: 14%">Status</th>
+            <th scope="col" style="width: 33%; text-align: right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="submission-rows">
+          <%~ component('/partials/submission-rows', it) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

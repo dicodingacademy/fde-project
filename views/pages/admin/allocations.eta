@@ -1,0 +1,50 @@
+<% layout('/layouts/base', { title: it.title, chrome: 'admin', navbar: it.navbar }) %>
+<%/* Data: rows (AdminService.listAllocations), flash. Berisi kontak PIC → khusus admin. */%>
+<% const active = it.rows.filter((r) => r.status === 'active').length; %>
+<main class="page page--wide">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 class="page-title">Alokasi peserta–UMKM</h1>
+      <p class="page-lead"><%= active %> alokasi aktif dari <%= it.rows.length %> tercatat. Membatalkan alokasi mengembalikan slot ke board.</p>
+    </div>
+    <%~ component('/components/button', { label: 'Ekspor CSV', icon: 'upload-cloud', variant: 'outline', size: 'lg', href: '/admin/allocations.csv' }) %>
+  </div>
+
+  <section class="surface" style="overflow: hidden">
+    <div style="overflow-x: auto">
+      <table class="t" style="min-width: 960px">
+        <thead>
+          <tr>
+            <th scope="col">Peserta</th>
+            <th scope="col">Proyek / UMKM</th>
+            <th scope="col">PIC UMKM</th>
+            <th scope="col">Diambil</th>
+            <th scope="col">Status</th>
+            <th scope="col" style="text-align: right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% for (const r of it.rows) { %>
+            <tr>
+              <th scope="row"><span class="cell-strong"><%= r.studentName || '—' %></span><span class="cell-sub"><%= r.studentEmail %><%= r.cohort ? ' · ' + r.cohort : '' %></span></th>
+              <td><a class="cell-strong" href="/admin/projects/<%= r.projectId %>" style="text-decoration: none"><%= r.businessName %></a><span class="cell-sub"><%= r.projectTitle %></span></td>
+              <td><span style="font-size: 13px"><%= r.picName || '—' %></span><span class="cell-sub"><%= r.whatsapp || r.picEmail || '' %></span></td>
+              <td><span style="font-size: 13px"><%= h.fmtShortDate(r.claimedAt) %></span><span class="cell-sub"><%= h.fmtTime(r.claimedAt) %> WIB</span></td>
+              <td><%~ component('/components/status-pill', r.status === 'active' ? { tone: 'progress', label: 'Aktif' } : r.status === 'completed' ? { tone: 'open', label: 'Selesai' } : r.cancelReason === 'proposal_expired' ? { tone: 'full', label: 'Hangus (tenggat lewat)' } : r.cancelReason === 'proposal_rejected' ? { tone: 'full', label: 'Proposal ditolak' } : { tone: 'full', label: 'Dibatalkan' }) %></td>
+              <td style="text-align: right">
+                <% if (r.status === 'active') { %>
+                  <form method="post" action="/admin/allocations/<%= r.id %>/cancel" style="margin: 0" onsubmit="return confirm('Batalkan alokasi ini? Slot akan dikembalikan ke board.')">
+                    <%~ component('/components/button', { label: 'Batalkan', type: 'submit', variant: 'destructive', size: 'sm' }) %>
+                  </form>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+          <% if (!it.rows.length) { %>
+            <tr><td colspan="6" style="padding: 40px 16px; text-align: center; color: var(--quaternary); font-size: 14px">Belum ada peserta yang mengambil proyek.</td></tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

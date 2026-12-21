@@ -1,0 +1,56 @@
+<% layout('/layouts/base', { title: it.title, chrome: 'admin', navbar: it.navbar }) %>
+<%/* Data: rows (AdminService.listStudents), flash. */%>
+<% const eligible = it.rows.filter((s) => s.eligible).length; %>
+<main class="page page--wide">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 class="page-title">Peserta (whitelist)</h1>
+    <p class="page-lead">Hanya email di daftar ini yang berstatus eligible yang bisa masuk. Tidak ada pendaftaran mandiri. <%= eligible %> dari <%= it.rows.length %> peserta eligible.</p>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+    <form method="post" action="/admin/students/import" class="surface surface--2xl" style="flex: 1 1 320px; margin: 0; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Impor peserta</h2>
+      <%~ component('/components/field', {
+        label: 'Daftar CSV', name: 'csv', rows: 10, mono: true,
+        hint: 'Satu baris per peserta: email,nama,cohort,max_active_projects. Selain email opsional. Email yang sudah ada diperbarui dan dijadikan eligible.',
+        attrs: { required: true, placeholder: 'email,nama,cohort\nbudi@kampus.ac.id,Budi Santoso,FDE-2026A' },
+      }) %>
+      <%~ component('/components/button', { label: 'Impor', type: 'submit', size: 'lg', block: true }) %>
+    </form>
+
+    <section class="surface" style="flex: 999 1 600px; min-width: 0; overflow: hidden">
+      <div style="overflow-x: auto">
+        <table class="t" style="min-width: 680px">
+          <thead>
+            <tr>
+              <th scope="col">Peserta</th>
+              <th scope="col">Cohort</th>
+              <th scope="col">Proyek aktif</th>
+              <th scope="col">Login terakhir</th>
+              <th scope="col" style="text-align: right">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% for (const s of it.rows) { %>
+              <tr>
+                <th scope="row"><span class="cell-strong"><%= s.name || '—' %></span><span class="cell-sub"><%= s.email %></span></th>
+                <td><span style="font-size: 13px"><%= s.cohort || '—' %></span></td>
+                <td><span style="font-size: 13px; font-variant-numeric: tabular-nums"><%= s.activeCount %>/<%= s.maxActiveProjects %></span></td>
+                <td><span style="font-size: 13px"><%= s.lastLoginAt ? h.fmtShortDate(s.lastLoginAt) : 'Belum pernah' %></span><% if (s.lastLoginAt) { %><span class="cell-sub"><%= h.fmtTime(s.lastLoginAt) %> WIB</span><% } %></td>
+                <td style="text-align: right">
+                  <form method="post" action="/admin/students/<%= s.id %>/toggle" style="margin: 0; display: inline-flex; align-items: center; gap: 8px">
+                    <%~ component('/components/status-pill', s.eligible ? { tone: 'open', label: 'Eligible' } : { tone: 'closed', label: 'Diblokir' }) %>
+                    <%~ component('/components/button', { label: s.eligible ? 'Blokir' : 'Aktifkan', type: 'submit', variant: s.eligible ? 'outline' : 'secondary', size: 'xs' }) %>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+            <% if (!it.rows.length) { %>
+              <tr><td colspan="5" style="padding: 40px 16px; text-align: center; color: var(--quaternary); font-size: 14px">Belum ada peserta. Impor daftar di samping.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
