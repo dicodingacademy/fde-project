@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fde
+      POSTGRES_PASSWORD: fde
+      POSTGRES_DB: fde
+    ports:
+      - "${DB_PORT:-5433}:5432" # ubah lewat DB_PORT bila 5433 bentrok (samakan DATABASE_URL)
+    volumes:
+      - fde_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fde -d fde"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # SMTP palsu untuk dev: semua email (kode OTP) tertangkap di sini, tidak pernah terkirim keluar.
+  # Kotak masuk: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # web UI
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+  # Aplikasi dalam container (image produksi dari Dockerfile). Dev sehari-hari cukup `npm run start:dev`.
+  #   docker compose up -d --build app   → http://localhost:${APP_PORT:-3000}
+  # Konfigurasi dibaca dari .env; alamat DB & SMTP ditimpa ke nama service di jaringan compose.
+  app:
+    build: .
+    image: fde-umkm:latest
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production # jangan ikut NODE_ENV=development dari .env
+      DATABASE_URL: postgres://fde:fde@db:5432/fde
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      PORT: "3000"
+      APP_URL: ${APP_URL_DOCKER:-http://localhost:${APP_PORT:-3000}}
+    ports:
+      - "${APP_PORT:-3000}:3000" # ubah lewat APP_PORT bila 3000 dipakai `npm run start:dev`
+    volumes:
+      - fde_uploads:/app/uploads # foto banner unggahan admin
+    init: true # sinyal SIGTERM diteruskan dengan benar → shutdown hooks Nest berjalan
+    restart: unless-stopped
+
+volumes:
+  fde_pg:
+  fde_uploads:
