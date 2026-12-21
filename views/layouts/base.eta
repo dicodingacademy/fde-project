@@ -154,6 +154,60 @@
     if (card && armed.has(card.id)) armCard(card, armed.get(card.id), false);
   });
 
+  // ── Draft proposal otomatis: <form data-draft-key> ───────────────────────
+  // Disimpan per alokasi di localStorage (hanya di perangkat ini, tidak dikirim ke server).
+  const DRAFT_FIELDS = ['docUrl', 'summary'];
+  const draftKey = (form) => 'fde-draft:' + form.dataset.draftKey;
+  const draftNote = (form, text, withDiscard) => {
+    const note = form.querySelector('[data-draft-note]');
+    if (!note) return;
+    note.hidden = !text;
+    note.textContent = text || '';
+    if (withDiscard) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'draft-note__discard'; btn.textContent = 'Buang draft';
+      btn.addEventListener('click', () => {
+        localStorage.removeItem(draftKey(form));
+        DRAFT_FIELDS.forEach((n) => { const el = form.elements[n]; if (el) el.value = el.defaultValue; });
+        draftNote(form, '');
+      });
+      note.append(' ', btn);
+    }
+  };
+  const restoreDrafts = (root) => root.querySelectorAll?.('form[data-draft-key]').forEach((form) => {
+    let d; try { d = JSON.parse(localStorage.getItem(draftKey(form)) || 'null'); } catch { d = null; }
+    if (!d) return;
+    const differs = DRAFT_FIELDS.some((n) => form.elements[n] && (d[n] ?? '') !== form.elements[n].value);
+    if (!differs) return;
+    DRAFT_FIELDS.forEach((n) => { if (form.elements[n] && typeof d[n] === 'string') form.elements[n].value = d[n]; });
+    // Panel "Perbarui proposal" yang terlipat dibuka agar draft terlihat.
+    const det = form.closest('details'); if (det) det.open = true;
+    const t = new Date(d.at);
+    draftNote(form, `Draft dari ${t.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} dipulihkan dari perangkat ini.`, true);
+  });
+  let draftTimer;
+  document.addEventListener('input', (e) => {
+    const form = e.target.closest?.('form[data-draft-key]');
+    if (!form) return;
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      const d = { at: Date.now() };
+      DRAFT_FIELDS.forEach((n) => (d[n] = form.elements[n]?.value ?? ''));
+      try { localStorage.setItem(draftKey(form), JSON.stringify(d)); draftNote(form, 'Draft tersimpan di perangkat ini.'); } catch {}
+    }, 400);
+  });
+  // Terkirim sukses → hapus draft. Gagal validasi dibalas HX-Reswap: none (form tetap) → draft disimpan.
+  // Pakai beforeSwap (bukan afterRequest): respons sukses mengganti panel beserta form-nya, sehingga
+  // event afterRequest jatuh di elemen yang sudah terlepas dan tidak pernah sampai ke document.
+  document.addEventListener('htmx:beforeSwap', (e) => {
+    const form = e.detail.requestConfig?.elt;
+    if (!form?.matches?.('form[data-draft-key]') || e.detail.xhr.status >= 400) return;
+    if ((e.detail.xhr.getResponseHeader('HX-Reswap') || '') === 'none') return;
+    localStorage.removeItem(draftKey(form));
+  });
+  restoreDrafts(document);
+  document.addEventListener('htmx:load', (e) => restoreDrafts(e.detail.elt));
+
   // Tombol salin: <button data-copy="teks" data-copied-label="Tersalin">
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-copy]');

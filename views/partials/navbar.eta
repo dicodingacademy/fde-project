@@ -20,6 +20,11 @@
       <a class="nv-link" href="<%= links.my %>"<%~ it.active === 'my' ? ' aria-current="page"' : '' %>>Proyek saya</a>
     </nav>
     <div class="topbar__me">
+      <% if (it.proposalDue && it.active !== 'my') { %>
+        <a class="due-chip<%= it.proposalDue.urgent ? ' due-chip--urgent' : '' %>" href="<%= links.my %>">
+          Kirim proposal <strong data-countdown="<%= it.proposalDue.iso %>"><%= it.proposalDue.remaining %></strong>
+        </a>
+      <% } %>
       <%~ component('/partials/notif-bell', { unread: it.unread }) %>
       <button type="button" class="avatar-btn" popovertarget="account-pop" aria-label="Akun Anda: <%= it.user.name %>"><%= it.user.initials || 'A' %></button>
 

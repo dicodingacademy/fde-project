@@ -34,9 +34,12 @@
         <span><%= r.tallyRef %></span>
       </div>
     </div>
-    <% if (live) { %>
-      <%~ component('/components/button', { label: 'Lihat di board', icon: 'external-link', variant: 'outline', size: 'lg', href: '/projects/' + p.id }) %>
-    <% } %>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <%~ component('/components/button', { label: 'Lihat sebagai siswa', icon: 'eye', variant: 'outline', size: 'lg', href: '/admin/projects/' + p.id + '/preview' }) %>
+      <% if (live) { %>
+        <%~ component('/components/button', { label: 'Lihat di board', icon: 'external-link', variant: 'outline', size: 'lg', href: '/projects/' + p.id }) %>
+      <% } %>
+    </div>
   </div>
 
   <section aria-labelledby="h-banner" class="<%= card %>" style="padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: center">

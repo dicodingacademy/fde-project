@@ -16,7 +16,8 @@
   <%~ component('/components/input', {
     id: 'code', name: 'code', placeholder: '••••••', autocomplete: 'one-time-code', h44: true, invalid: !!it.error,
     style: 'height: 60px; font-family: var(--font-num); font-size: 36px; font-weight: 700; letter-spacing: 0.35em; text-align: center',
-    attrs: { inputmode: 'numeric', pattern: '[0-9]{6}', maxlength: 6, required: true, autofocus: true },
+    // one-time-code: HP menawarkan kode dari email/SMS langsung di atas keyboard.
+    attrs: { inputmode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxlength: 6, required: true, autofocus: true },
   }) %>
   <%~ component('/components/button', { label: 'Masuk', type: 'submit', size: 'lg', block: true, h: 44 }) %>
 </form>

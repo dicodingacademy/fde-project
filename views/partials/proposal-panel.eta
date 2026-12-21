@@ -38,7 +38,10 @@
 
   <% if (it.state !== 'approved') { %>
     <% const formHtml = () => { %>
-      <form method="post" action="<%= it.submitUrl %>" hx-post="<%= it.submitUrl %>" hx-target="#<%= it.domId %>" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]">
+      <%/* data-draft-key: isian disimpan otomatis di perangkat ini (localStorage) dan dipulihkan bila tab
+          tertutup/koneksi putus sebelum terkirim; dihapus setelah proposal berhasil dikirim. */%>
+      <form method="post" action="<%= it.submitUrl %>" hx-post="<%= it.submitUrl %>" hx-target="#<%= it.domId %>" hx-swap="outerHTML" hx-disabled-elt="find button[type=submit]" data-draft-key="<%= it.domId %>">
+        <p class="draft-note" data-draft-note hidden></p>
         <%~ component('/components/field', { label: 'Tautan dokumen proposal', name: 'docUrl', type: 'url', value: f.docUrl, hint: 'Google Docs/Drive/Notion. Pastikan aksesnya "siapa pun yang memiliki link dapat melihat".', id: it.domId + '-doc', attrs: { required: true, placeholder: 'https://docs.google.com/…' } }) %>
         <%~ component('/components/field', { label: 'Ringkasan solusi & rencana kerja', name: 'summary', rows: 5, value: f.summary, hint: 'Minimal ' + it.summaryMin + ' karakter: masalah yang diselesaikan, solusi yang diusulkan, dan timeline singkat.', id: it.domId + '-sum', attrs: { required: true, minlength: it.summaryMin, maxlength: 3000 } }) %>
         <div>
