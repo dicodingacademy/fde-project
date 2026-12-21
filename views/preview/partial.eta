@@ -1,0 +1,5 @@
+<% layout('/layouts/base', { title: it.title, chrome: 'none' }) %>
+<%/* Menampilkan satu partial secara terisolasi (setara frame "Partial · ..." di desain). */%>
+<div style="<%= it.frameStyle || '' %>">
+  <%~ component(it.partial, it.data) %>
+</div>

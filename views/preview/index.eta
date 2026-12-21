@@ -1,0 +1,20 @@
+<% layout('/layouts/base', { title: 'Pratinjau desain', chrome: 'none' }) %>
+<%/* Daftar layar hasil konversi desain (index.html) ke Eta — hanya aktif di luar produksi. */%>
+<main class="page" style="max-width: 880px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span class="ds-eyebrow">Pratinjau desain · Eta + Dicoding Design System</span>
+    <h1 class="page-title">Portal Pemilihan Proyek FDE UMKM</h1>
+    <p class="page-lead">Template yang sama dengan halaman aplikasi (<code>views/</code>), diisi data contoh dari mockup — tanpa DB dan tanpa login. Interaksi (filter, klaim, publish) memakai HTMX terhadap endpoint pratinjau tanpa database.</p>
+  </div>
+  <div class="surface" style="overflow: hidden">
+    <% for (const s of it.screens) { %>
+      <a href="<%= s.href %>" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--foreground)">
+        <span style="display: flex; flex-direction: column; gap: 2px">
+          <strong style="font-size: 15px; font-weight: 600"><%= s.label %></strong>
+          <span style="font-size: 13px; color: var(--quaternary)"><code><%= s.template %></code></span>
+        </span>
+        <span style="font-size: 13px; color: var(--muted-foreground)"><%= s.route %></span>
+      </a>
+    <% } %>
+  </div>
+</main>
