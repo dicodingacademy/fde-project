@@ -1,5 +1,6 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { and, asc, desc, eq, ilike, max, or, sql } from 'drizzle-orm';
+import { recordEvent } from '../integrations/events';
 import { returnSlots } from '../projects/slots';
 import { removeBanner } from '../uploads/banner.storage';
 import { DB, type Database } from '../db/db.module';
@@ -90,6 +91,8 @@ export function parseWib(value?: string): Date | null {
 
 @Injectable()
 export class AdminService {
+  private readonly logger = new Logger(AdminService.name);
+
   constructor(
     @Inject(DB) private readonly db: Database,
     private readonly bus: ProjectEventsBus,
@@ -269,6 +272,14 @@ export class AdminService {
 
   /** Siarkan perubahan status ke board: kartu muncul, berubah, atau hilang. */
   private broadcastTransition(before: ProjectStatus, project: typeof projects.$inferSelect) {
+    if (before !== project.status) {
+      recordEvent(this.db, 'project.status_changed', {
+        project_id: project.id,
+        status: project.status,
+        previous_status: before,
+        release_at: project.releaseAt?.toISOString() ?? null,
+      }).catch((e) => this.logger.warn(`Gagal mencatat event webhook: ${e}`));
+    }
     const was = isOnBoard(before);
     const now = isOnBoard(project.status);
     if (was && now) this.bus.publish({ kind: 'updated', project: toPublic(project) });
@@ -404,6 +415,12 @@ export class AdminService {
         .where(and(eq(allocations.id, allocationId), eq(allocations.status, 'active')))
         .returning();
       if (!alloc) throw new BadRequestException('Alokasi tidak aktif atau tidak ditemukan.');
+      await recordEvent(tx, 'allocation.cancelled', {
+        allocation_id: alloc.id,
+        project_id: alloc.projectId,
+        student_id: alloc.studentId,
+        reason: 'admin',
+      });
       const p = await returnSlots(tx, alloc.projectId);
       return { alloc, project: p };
     });

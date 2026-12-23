@@ -4,6 +4,7 @@ import { DatabaseError } from 'pg';
 import { DB, type Database } from '../db/db.module';
 import { allocations, projectContacts, projects, proposals, students } from '../db/schema';
 import { proposalWindowMs } from '../proposals/proposal-window';
+import { recordEvent } from '../integrations/events';
 import { BOARD_STATUSES, ProjectEventsBus, PublicProject } from '../events/project-events.bus';
 
 /** Kolom yang boleh tampil ke siswa mana pun. Sengaja whitelist — bukan `select *`. */
@@ -190,7 +191,13 @@ export class ProjectsService {
 
         // Slot ditahan selama jendela proposal; lewat dari itu dilepas otomatis (ProposalExpiryScheduler).
         const proposalDueAt = new Date(Date.now() + proposalWindowMs());
-        await tx.insert(allocations).values({ projectId, studentId, proposalDueAt });
+        const [alloc] = await tx.insert(allocations).values({ projectId, studentId, proposalDueAt }).returning({ id: allocations.id });
+        await recordEvent(tx, 'allocation.created', {
+          allocation_id: alloc!.id,
+          project_id: projectId,
+          student_id: studentId,
+          proposal_due_at: proposalDueAt.toISOString(),
+        });
 
         let project = updated;
         if (updated.takenSlots >= updated.maxSlots) {
@@ -199,6 +206,7 @@ export class ProjectsService {
             .set({ status: 'full', updatedAt: new Date() })
             .where(eq(projects.id, projectId))
             .returning();
+          await recordEvent(tx, 'project.status_changed', { project_id: projectId, status: 'full', previous_status: 'open', release_at: null });
         }
         return { ok: true, project: toPublic(project), proposalDueAt };
       });

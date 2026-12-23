@@ -5,6 +5,7 @@ import { DB, type Database } from '../db/db.module';
 import { and, eq } from 'drizzle-orm';
 import { projectContacts, projects, ProjectStatus, tallySubmissions } from '../db/schema';
 import { mapTallySubmission } from './tally.mapper';
+import { recordEvent } from '../integrations/events';
 import type { TallyWebhookPayload } from './tally.types';
 
 export type IngestResult =
@@ -85,6 +86,7 @@ export class WebhooksService {
         address: mapped.address,
       });
 
+      await recordEvent(tx, 'project.submitted', { project_id: project.id, tally_submission_id: submissionId, status: defaultStatus });
       this.logger.log(`Submission ${submissionId} → proyek ${project.id} (${defaultStatus})`);
       return { status: 'created', projectId: project.id, submissionId } as const;
     });

@@ -106,7 +106,7 @@ export function toNotificationVM(n: typeof notifications.$inferSelect): Notifica
   };
 }
 
-export type AdminSection = 'projects' | 'board' | 'allocations' | 'proposals' | 'students';
+export type AdminSection = 'projects' | 'board' | 'allocations' | 'proposals' | 'students' | 'integrations';
 
 export function adminNavbar(user: SessionUser, current: AdminSection): AdminNavbarVM {
   const items: [AdminSection, string, string][] = [
@@ -115,6 +115,7 @@ export function adminNavbar(user: SessionUser, current: AdminSection): AdminNavb
     ['allocations', 'Alokasi', '/admin/allocations'],
     ['proposals', 'Proposal', '/admin/proposals'],
     ['students', 'Peserta', '/admin/students'],
+    ['integrations', 'Integrasi', '/admin/integrations'],
   ];
   return {
     user: { name: displayName(user) },

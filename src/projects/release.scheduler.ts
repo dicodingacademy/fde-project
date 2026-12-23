@@ -3,6 +3,7 @@ import { and, eq, lte, min } from 'drizzle-orm';
 import { DB, type Database } from '../db/db.module';
 import { projects } from '../db/schema';
 import { ProjectEventsBus } from '../events/project-events.bus';
+import { recordEvent } from '../integrations/events';
 import { toPublic } from './projects.service';
 
 /**
@@ -47,6 +48,7 @@ export class ReleaseScheduler implements OnApplicationBootstrap, OnApplicationSh
         this.logger.log(`Rilis terjadwal: ${p.title} (${p.id})`);
         // Kartu "Segera rilis" sudah ada di board → cukup diperbarui menjadi "Tersedia".
         this.bus.publish({ kind: 'updated', project: toPublic(p) });
+        await recordEvent(this.db, 'project.status_changed', { project_id: p.id, status: 'open', previous_status: 'scheduled', release_at: p.releaseAt?.toISOString() ?? null });
       }
       await this.armExact();
     } catch (e) {

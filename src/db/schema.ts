@@ -253,3 +253,66 @@ export type Allocation = typeof allocations.$inferSelect;
 export type Proposal = typeof proposals.$inferSelect;
 export type ProposalStatus = (typeof proposalStatus.enumValues)[number];
 export type ProjectStatus = (typeof projectStatus.enumValues)[number];
+
+// ── Integrasi pihak luar ───────────────────────────────────────────────────
+
+/**
+ * API key REST `/api/v1`. Token hanya ditampilkan sekali saat dibuat; yang disimpan hanya SHA-256-nya.
+ * `prefix` (12 karakter awal token) untuk mengenali key di halaman admin.
+ */
+export const apiKeys = pgTable(
+  'api_keys',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    prefix: text('prefix').notNull(),
+    keyHash: text('key_hash').notNull(),
+    scopes: text('scopes').array().notNull().default(sql`'{}'::text[]`), // 'read' | 'contacts:read' | 'students:write'
+    createdBy: text('created_by'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => [uniqueIndex('api_keys_hash_uq').on(t.keyHash)],
+);
+
+/** Endpoint webhook keluar milik pihak luar. `secret` dipakai menandatangani setiap kiriman (HMAC-SHA256). */
+export const webhookEndpoints = pgTable('webhook_endpoints', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  url: text('url').notNull(),
+  description: text('description'),
+  secret: text('secret').notNull(),
+  events: text('events').array().notNull().default(sql`'{}'::text[]`), // ['*'] = semua event
+  active: boolean('active').notNull().default(true),
+  createdBy: text('created_by'),
+  ...timestamps,
+});
+
+/**
+ * Outbox pengiriman webhook: satu baris per (event × endpoint). Ditulis di transaksi yang sama dengan
+ * perubahan datanya, lalu dikirim oleh WebhookDispatcher dengan retry bertahap.
+ */
+export const webhookDeliveries = pgTable(
+  'webhook_deliveries',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    endpointId: uuid('endpoint_id')
+      .notNull()
+      .references(() => webhookEndpoints.id, { onDelete: 'cascade' }),
+    eventId: uuid('event_id').notNull(),
+    eventType: text('event_type').notNull(),
+    payload: jsonb('payload').notNull(),
+    status: text('status').notNull().default('pending'), // 'pending' | 'delivered' | 'failed'
+    attempts: integer('attempts').notNull().default(0),
+    nextAttemptAt: timestamp('next_attempt_at', { withTimezone: true }).notNull().defaultNow(),
+    lastAttemptAt: timestamp('last_attempt_at', { withTimezone: true }),
+    lastStatusCode: integer('last_status_code'),
+    lastError: text('last_error'),
+    deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('webhook_deliveries_due_idx').on(t.nextAttemptAt).where(sql`${t.status} = 'pending'`),
+    index('webhook_deliveries_endpoint_idx').on(t.endpointId, t.createdAt),
+  ],
+);

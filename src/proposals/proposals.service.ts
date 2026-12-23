@@ -8,6 +8,7 @@ import { allocations, projects, proposals, students } from '../db/schema';
 import { isOnBoard, ProjectEventsBus } from '../events/project-events.bus';
 import { toPublic } from '../projects/projects.service';
 import { returnSlots } from '../projects/slots';
+import { recordEvent } from '../integrations/events';
 import {
   proposalReviewHours,
   proposalWindowHours,
@@ -149,6 +150,14 @@ export class ProposalsService {
       if (!a.proposalSubmittedAt) {
         await tx.update(allocations).set({ proposalSubmittedAt: now }).where(eq(allocations.id, a.id));
       }
+      await recordEvent(tx, 'proposal.submitted', {
+        proposal_id: proposal!.id,
+        allocation_id: a.id,
+        project_id: a.projectId,
+        student_id: a.studentId,
+        revision_count: proposal!.revisionCount,
+        resubmission: !!existing,
+      });
       return { proposal: proposal!, isUpdate: !!existing };
     });
     // Siswa menunggu review untuk bisa menghubungi UMKM → admin perlu tahu secepatnya.
@@ -362,6 +371,22 @@ export class ProposalsService {
         .returning();
       // Revisi punya tenggat sendiri: alokasi kembali "belum dikirim" dengan batas baru, sehingga
       // penjadwal yang sama melepas slotnya bila kiriman ulang tak datang (tidak ada slot tertahan selamanya).
+      if (p) {
+        const [a] = await tx
+          .select({ projectId: allocations.projectId, studentId: allocations.studentId })
+          .from(allocations)
+          .where(eq(allocations.id, allocationId));
+        await recordEvent(tx, decision === 'approve' ? 'proposal.approved' : 'proposal.revision_requested', {
+          proposal_id: p.id,
+          allocation_id: allocationId,
+          project_id: a!.projectId,
+          student_id: a!.studentId,
+          note,
+          ...(decision === 'revise'
+            ? { resubmit_due_at: new Date(now.getTime() + revisionWindowHours() * 3_600_000).toISOString() }
+            : {}),
+        });
+      }
       if (p && decision === 'revise') {
         await tx
           .update(allocations)
@@ -458,6 +483,9 @@ export class ProposalsService {
           cancelReason: 'proposal_rejected',
         })
         .where(eq(allocations.id, a.id));
+      const ids = { allocation_id: a.id, project_id: a.projectId, student_id: a.studentId };
+      await recordEvent(tx, 'proposal.rejected', { proposal_id: p.id, ...ids, note });
+      await recordEvent(tx, 'allocation.cancelled', { ...ids, reason: 'proposal_rejected' });
       return returnSlots(tx, a.projectId, 1);
     });
     if (isOnBoard(touched.status)) this.bus.publish({ kind: 'updated', project: toPublic(touched) });
@@ -571,6 +599,14 @@ export class ProposalsService {
           ),
         )
         .returning();
+      for (const a of expired) {
+        await recordEvent(tx, 'allocation.cancelled', {
+          allocation_id: a.id,
+          project_id: a.projectId,
+          student_id: a.studentId,
+          reason: 'proposal_expired',
+        });
+      }
       const perProject = new Map<string, number>();
       for (const a of expired) perProject.set(a.projectId, (perProject.get(a.projectId) ?? 0) + 1);
       const touched = [];

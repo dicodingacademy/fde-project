@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../db/db.module';
 import { projects } from '../db/schema';
+import { recordEvent } from '../integrations/events';
 
 export type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
@@ -18,5 +19,9 @@ export async function returnSlots(tx: Tx | Database, projectId: string, count = 
     })
     .where(eq(projects.id, projectId))
     .returning();
+  // Sebelumnya full (taken == max) bila sekarang open dengan taken + count == max.
+  if (p && p.status === 'open' && p.takenSlots + count === p.maxSlots) {
+    await recordEvent(tx, 'project.status_changed', { project_id: p.id, status: 'open', previous_status: 'full', release_at: null });
+  }
   return p!;
 }

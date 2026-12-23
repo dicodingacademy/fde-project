@@ -21,6 +21,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
       exception instanceof HttpException ? extractMessage(exception) : 'Terjadi kesalahan pada server.';
     if (status >= 500) this.logger.error(exception instanceof Error ? exception.stack : exception);
 
+    if (req.path.startsWith('/api/v1/') || req.path === '/api/v1') {
+      // Format error REST API integrasi (lihat /docs/api).
+      const code =
+        { 400: 'validation_error', 401: 'unauthorized', 403: 'forbidden', 404: 'not_found', 413: 'payload_too_large', 429: 'rate_limited' }[status] ??
+        (status >= 500 ? 'internal_error' : 'error');
+      res.status(status).json({ error: { code, message: status >= 500 ? 'Terjadi kesalahan pada server.' : message } });
+      return;
+    }
     if (req.path.startsWith('/api/')) {
       res.status(status).json({ statusCode: status, message });
       return;
