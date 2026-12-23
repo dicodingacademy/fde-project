@@ -22,6 +22,21 @@ Login di `/auth/login` dengan `siswa1@example.com` atau email admin. Kode OTP ma
 
 Dengan Docker: `docker compose up -d --build app`. Migrasi berjalan otomatis saat container start.
 
+## Deploy produksi
+
+```bash
+docker login
+DOCKER_IMAGE=akun-dockerhub/fde-umkm npm run docker:publish   # build & push <versi>, sha-<commit>, latest
+```
+
+Di server cukup `docker-compose.prod.yml` dan `.env.prod` (salin dari `.env.prod.example`):
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
+```
+
+Aplikasi hanya terbuka di `127.0.0.1`, jadi pasang reverse proxy HTTPS di depannya.
+
 ## Alur
 
 | Peran | Yang dilakukan |
