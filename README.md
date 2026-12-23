@@ -45,10 +45,23 @@ Aplikasi hanya terbuka di `127.0.0.1`, jadi pasang reverse proxy HTTPS di depann
 | Admin (`ADMIN_EMAILS`) | Kurasi dan rilis proyek, review proposal, kelola alokasi dan peserta |
 | Siswa (whitelist) | Klaim slot di `/projects`, kirim proposal di `/my-projects` |
 
-1. Siswa mengklaim slot. Klaim bersifat atomik, jadi tidak ada slot yang terjual lebih dari kuotanya.
-2. Proposal wajib dikirim dalam **3 jam**. Kalau lewat, slot dilepas otomatis.
-3. Admin menyetujui, meminta revisi (tenggat 24 jam), atau menolak.
-4. Setelah disetujui, kontak PIC dan grup koordinasi terbuka di Proyek saya.
+```mermaid
+flowchart TD
+  A[UMKM mengisi form Tally] --> B[Brief masuk sebagai draft]
+  B --> C[Admin kurasi lalu rilis, langsung atau terjadwal]
+  C --> D[Siswa klaim slot]
+  D --> E{Proposal terkirim dalam 3 jam?}
+  E -- Tidak --> X[Slot dilepas otomatis]
+  E -- Ya --> F{Review admin}
+  F -- Revisi --> G{Revisi terkirim dalam 24 jam?}
+  G -- Ya --> F
+  G -- Tidak --> X
+  F -- Tolak --> X
+  F -- Setuju --> H[Kontak PIC dan grup koordinasi terbuka di Proyek saya]
+  X --> D
+```
+
+Klaim bersifat atomik, jadi slot tidak pernah terisi melebihi kuotanya. Slot yang dilepas kembali ke board dan bisa diklaim siswa lain.
 
 ## Konfigurasi penting
 
