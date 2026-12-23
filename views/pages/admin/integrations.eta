@@ -1,0 +1,159 @@
+<% layout('/layouts/base', { title: it.title, chrome: 'admin', navbar: it.navbar }) %>
+<%/*
+  Data: keys, endpoints, deliveries (IntegrationsService), scopes, events, reveal? {title, note, value}.
+  `reveal` hanya ada di respons POST pembuatan key/endpoint/rotasi: rahasia tampil sekali, tidak lewat URL.
+*/%>
+<% const statusPill = { delivered: { tone: 'open', label: 'Terkirim' }, pending: { tone: 'scheduled', label: 'Mencoba ulang' }, failed: { tone: 'closed', label: 'Gagal' } }; %>
+<main class="page page--wide">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px; max-width: 760px">
+      <h1 class="page-title">Integrasi</h1>
+      <p class="page-lead">Hubungkan sistem lain lewat REST API (sistem luar membaca dan memperbarui data) atau webhook (kami mengirim kabar setiap ada perubahan).</p>
+    </div>
+    <%~ component('/components/button', { label: 'Buka dokumentasi API', icon: 'book-open', variant: 'outline', href: '/docs/api' }) %>
+  </div>
+
+  <% if (it.reveal) { %>
+    <section class="secret-reveal" role="alert">
+      <h2><%= it.reveal.title %></h2>
+      <p><%= it.reveal.note %></p>
+      <div class="secret-reveal__row">
+        <code id="secret-value"><%= it.reveal.value %></code>
+        <%~ component('/components/button', { label: 'Salin', icon: 'copy', variant: 'secondary', size: 'sm', attrs: { 'data-copy': it.reveal.value, 'data-copied-label': 'Tersalin' } }) %>
+      </div>
+    </section>
+  <% } %>
+
+  <%/* ── API key ─────────────────────────────────────────────── */%>
+  <section class="intg">
+    <div class="intg__head">
+      <h2>API key</h2>
+      <p>Dipakai sistem luar di header <code>Authorization: Bearer &lt;key&gt;</code>. Buat satu key per sistem/mitra agar bisa dicabut sendiri-sendiri.</p>
+    </div>
+    <div class="intg__body">
+      <form method="post" action="/admin/integrations/keys" class="surface intg__form">
+        <h3>Buat API key</h3>
+        <%~ component('/components/field', { label: 'Nama', name: 'name', hint: 'Nama sistem atau mitra, misalnya "Dashboard LMS".', attrs: { required: true, maxlength: 80 } }) %>
+        <fieldset class="intg__checks">
+          <legend class="field__label">Scope</legend>
+          <% for (const [k, v] of Object.entries(it.scopes)) { %>
+            <label><input type="checkbox" name="scopes" value="<%= k %>"<%~ k === 'read' ? ' checked' : '' %>> <span><code><%= k %></code><small><%= v %></small></span></label>
+          <% } %>
+        </fieldset>
+        <%~ component('/components/button', { label: 'Buat API key', type: 'submit', block: true }) %>
+      </form>
+
+      <div class="surface intg__table">
+        <table class="t" style="min-width: 640px">
+          <thead><tr><th scope="col">Nama</th><th scope="col">Scope</th><th scope="col">Terakhir dipakai</th><th scope="col" style="text-align: right">Aksi</th></tr></thead>
+          <tbody>
+            <% for (const k of it.keys) { %>
+              <tr>
+                <th scope="row"><span class="cell-strong"><%= k.name %></span><span class="cell-sub"><code><%= k.prefix %>…</code> · dibuat <%= h.fmtShortDate(k.createdAt) %></span></th>
+                <td><% for (const s of k.scopes) { %><code class="scope"><%= s %></code> <% } %></td>
+                <td><span style="font-size: 13px"><%= k.lastUsedAt ? h.fmtShortDate(k.lastUsedAt) + ', ' + h.fmtTime(k.lastUsedAt) + ' WIB' : 'Belum pernah' %></span></td>
+                <td style="text-align: right">
+                  <form method="post" action="/admin/integrations/keys/<%= k.id %>/revoke" style="margin: 0" onsubmit="return confirm('Cabut API key ini? Sistem yang memakainya langsung kehilangan akses.')">
+                    <%~ component('/components/button', { label: 'Cabut', type: 'submit', variant: 'outline', size: 'xs' }) %>
+                  </form>
+                </td>
+              </tr>
+            <% } %>
+            <% if (!it.keys.length) { %><tr><td colspan="4" class="intg__empty">Belum ada API key aktif.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <%/* ── Webhook ─────────────────────────────────────────────── */%>
+  <section class="intg">
+    <div class="intg__head">
+      <h2>Webhook</h2>
+      <p>Setiap event dikirim sebagai POST JSON bertanda tangan ke URL tujuan. Kiriman yang gagal dicoba ulang otomatis hingga ±22 jam.</p>
+    </div>
+    <div class="intg__body">
+      <form method="post" action="/admin/integrations/webhooks" class="surface intg__form">
+        <h3>Tambah endpoint</h3>
+        <%~ component('/components/field', { label: 'URL tujuan', name: 'url', type: 'url', hint: 'Harus https di produksi.', attrs: { required: true, placeholder: 'https://contoh.id/webhooks/fde' } }) %>
+        <%~ component('/components/field', { label: 'Keterangan (opsional)', name: 'description', attrs: { maxlength: 120 } }) %>
+        <fieldset class="intg__checks">
+          <legend class="field__label">Event</legend>
+          <label><input type="checkbox" name="all" value="1" checked data-all-events> <span><strong>Semua event</strong><small>Termasuk event baru di masa depan.</small></span></label>
+          <% for (const [k, v] of Object.entries(it.events)) { %>
+            <label><input type="checkbox" name="events" value="<%= k %>" data-event disabled> <span><code><%= k %></code><small><%= v %></small></span></label>
+          <% } %>
+        </fieldset>
+        <%~ component('/components/button', { label: 'Tambah endpoint', type: 'submit', block: true }) %>
+      </form>
+
+      <div class="surface intg__table">
+        <table class="t" style="min-width: 640px">
+          <thead><tr><th scope="col">Endpoint</th><th scope="col">Event</th><th scope="col">Kondisi</th><th scope="col" style="text-align: right">Aksi</th></tr></thead>
+          <tbody>
+            <% for (const e of it.endpoints) { %>
+              <tr>
+                <th scope="row"><span class="cell-strong" style="word-break: break-all"><%= e.url %></span><span class="cell-sub"><%= e.description || 'Dibuat ' + h.fmtShortDate(e.createdAt) %></span></th>
+                <td><span style="font-size: 13px"><%= e.events.includes('*') ? 'Semua event' : e.events.length + ' event' %></span></td>
+                <td>
+                  <%~ component('/components/status-pill', e.active ? { tone: 'open', label: 'Aktif' } : { tone: 'closed', label: 'Nonaktif' }) %>
+                  <span class="cell-sub"><%= e.failed ? e.failed + ' gagal (7 hari)' : e.lastDeliveredAt ? 'Terakhir terkirim ' + h.fmtShortDate(e.lastDeliveredAt) : 'Belum ada kiriman' %><%= e.pending ? ', ' + e.pending + ' menunggu' : '' %></span>
+                </td>
+                <td style="text-align: right">
+                  <div class="intg__actions">
+                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/test"><%~ component('/components/button', { label: 'Kirim tes', type: 'submit', variant: 'secondary', size: 'xs' }) %></form>
+                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/toggle"><%~ component('/components/button', { label: e.active ? 'Nonaktifkan' : 'Aktifkan', type: 'submit', variant: 'outline', size: 'xs' }) %></form>
+                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/rotate" onsubmit="return confirm('Buat secret baru? Secret lama langsung tidak berlaku.')"><%~ component('/components/button', { label: 'Ganti secret', type: 'submit', variant: 'outline', size: 'xs' }) %></form>
+                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/delete" onsubmit="return confirm('Hapus endpoint ini beserta riwayat kirimannya?')"><%~ component('/components/button', { label: 'Hapus', type: 'submit', variant: 'ghost', size: 'xs' }) %></form>
+                  </div>
+                </td>
+              </tr>
+            <% } %>
+            <% if (!it.endpoints.length) { %><tr><td colspan="4" class="intg__empty">Belum ada endpoint webhook.</td></tr><% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="intg">
+    <div class="intg__head">
+      <h2>Riwayat kiriman</h2>
+      <p>30 kiriman webhook terakhir. Riwayat disimpan 30 hari.</p>
+    </div>
+    <div class="surface" style="overflow-x: auto">
+      <table class="t" style="min-width: 860px">
+        <thead><tr><th scope="col">Waktu</th><th scope="col">Event</th><th scope="col">Tujuan</th><th scope="col">Hasil</th><th scope="col" style="text-align: right">Aksi</th></tr></thead>
+        <tbody>
+          <% for (const d of it.deliveries) { %>
+            <tr>
+              <td><span style="font-size: 13px; white-space: nowrap"><%= h.fmtShortDate(d.createdAt) %>, <%= h.fmtTime(d.createdAt) %></span></td>
+              <td><code class="scope"><%= d.eventType %></code></td>
+              <td><span class="cell-sub" style="word-break: break-all"><%= d.url %></span></td>
+              <td>
+                <%~ component('/components/status-pill', statusPill[d.status] || { tone: 'draft', label: d.status }) %>
+                <span class="cell-sub"><%= d.lastStatusCode ? 'HTTP ' + d.lastStatusCode : '' %><%= d.attempts > 1 ? ' · ' + d.attempts + ' percobaan' : '' %><%= d.status === 'pending' && d.attempts ? ' · berikutnya ' + h.fmtTime(d.nextAttemptAt) : '' %></span>
+                <% if (d.lastError && d.status !== 'delivered') { %><span class="cell-sub intg__err" title="<%= d.lastError %>"><%= d.lastError.slice(0, 90) %></span><% } %>
+              </td>
+              <td style="text-align: right">
+                <% if (d.status === 'failed') { %>
+                  <form method="post" action="/admin/integrations/deliveries/<%= d.id %>/redeliver" style="margin: 0"><%~ component('/components/button', { label: 'Kirim ulang', type: 'submit', variant: 'outline', size: 'xs' }) %></form>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+          <% if (!it.deliveries.length) { %><tr><td colspan="5" class="intg__empty">Belum ada kiriman. Tambahkan endpoint lalu klik "Kirim tes".</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<% block('scripts', () => { %>
+<script>
+  // "Semua event" dicentang → pilihan per event dinonaktifkan.
+  document.querySelectorAll('[data-all-events]').forEach((all) => {
+    const sync = () => all.form.querySelectorAll('[data-event]').forEach((c) => (c.disabled = all.checked));
+    all.addEventListener('change', sync); sync();
+  });
+</script>
+<% }) %>
