@@ -13,7 +13,8 @@
     "tally:test": "tsx scripts/send-tally-webhook.ts",
     "test:race": "tsx scripts/race-claim.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "docker:publish": "./scripts/docker-publish.sh"
+    "docker:publish": "./scripts/docker-publish.sh",
+    "tally:form": "tsx scripts/tally-form.ts"
   },
   "keywords": [],
   "author": "",

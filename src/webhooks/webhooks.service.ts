@@ -68,9 +68,12 @@ export class WebhooksService {
           category: mapped.category,
           location: mapped.location,
           summary: mapped.summary,
-          profile: mapped.summary, // titik awal "Profil UMKM"; admin merapikan saat kurasi
+          profile: mapped.profile, // titik awal; admin merapikan saat kurasi
           problem: mapped.problem,
+          problemNote: mapped.problemNote,
           needs: mapped.needs,
+          tags: mapped.tags,
+          businessFacts: mapped.businessFacts,
           bannerUrl: remoteBanner,
           status: defaultStatus,
           maxSlots: Math.max(1, Number(this.config.get('TALLY_DEFAULT_MAX_SLOTS') ?? 1)),
@@ -81,9 +84,11 @@ export class WebhooksService {
       await tx.insert(projectContacts).values({
         projectId: project.id,
         picName: mapped.picName,
+        picRole: mapped.picRole,
         whatsapp: mapped.whatsapp,
         email: mapped.email,
         address: mapped.address,
+        notes: mapped.notes,
       });
 
       await recordEvent(tx, 'project.submitted', { project_id: project.id, tally_submission_id: submissionId, status: defaultStatus });

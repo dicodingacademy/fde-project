@@ -21,3 +21,25 @@ export interface TallyField {
   value: unknown;
   options?: { id: string; text: string }[];
 }
+
+/** Hasil pemetaan submission → kolom proyek & kontak (lihat tally.mapper.ts). */
+export interface MappedSubmission {
+  title: string | null;
+  businessName: string | null;
+  category: string | null;
+  location: string | null;
+  summary: string | null; // ringkasan kartu board (dipotong dari masalah utama)
+  profile: string | null;
+  problem: string | null;
+  problemNote: string | null;
+  needs: string | null;
+  tags: string[];
+  businessFacts: string | null;
+  picName: string | null;
+  picRole: string | null;
+  whatsapp: string | null;
+  email: string | null;
+  address: string | null;
+  notes: string | null; // catatan kontak (terlihat peserta setelah proposal disetujui)
+  bannerUrl: string | null; // URL file pertama dari pertanyaan unggah foto (https saja, dicek saat insert)
+}

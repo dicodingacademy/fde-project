@@ -72,6 +72,8 @@ Daftar lengkapnya ada di `.env.example`.
 | `npm run db:generate` | Buat migrasi setelah mengubah `src/db/schema.ts` |
 | `npm run typecheck` | Cek tipe |
 
+Pertanyaan form Tally dan pemetaannya ke brief proyek: [docs/form-tally.md](docs/form-tally.md).
+
 Untuk menghubungkan Tally sungguhan, endpoint `/api/webhooks/tally` harus bisa diakses publik, misalnya lewat `npx cloudflared tunnel --url http://localhost:3000`.
 
 ## Integrasi pihak luar

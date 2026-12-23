@@ -1,0 +1,1083 @@
+{
+  "status": "DRAFT",
+  "blocks": [
+    {
+      "uuid": "b47fd3bb-967a-41cd-bf17-3b1ffbfa6563",
+      "type": "FORM_TITLE",
+      "groupUuid": "b47fd3bb-967a-41cd-bf17-3b1ffbfa6563",
+      "groupType": "TEXT",
+      "payload": {
+        "title": "FDE UMKM: Pengajuan Use Case",
+        "html": "FDE UMKM: Pengajuan Use Case"
+      }
+    },
+    {
+      "uuid": "d16fe8d9-7bfb-49bf-ac79-54d69dca10f3",
+      "type": "TEXT",
+      "groupUuid": "d16fe8d9-7bfb-49bf-ac79-54d69dca10f3",
+      "groupType": "TEXT",
+      "payload": {
+        "html": "Form ini untuk UMKM yang ingin permasalahannya diselesaikan peserta Dicoding Elite sebagai proyek. Data usaha akan ditampilkan ke peserta. Kontak PIC hanya dibagikan ke peserta yang proposalnya sudah disetujui tim Dicoding. Pengisian ±10 menit."
+      }
+    },
+    {
+      "uuid": "5867ce21-5007-42d3-914c-8ec9925c6787",
+      "type": "TEXT",
+      "groupUuid": "5867ce21-5007-42d3-914c-8ec9925c6787",
+      "groupType": "TEXT",
+      "payload": {
+        "html": "<h2>Tentang usaha</h2>"
+      }
+    },
+    {
+      "uuid": "fb51df13-9dd5-447f-ae4f-b0efe8b632dd",
+      "type": "TITLE",
+      "groupUuid": "fb51df13-9dd5-447f-ae4f-b0efe8b632dd",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Nama UMKM"
+      }
+    },
+    {
+      "uuid": "5d1fbd90-8fad-4d30-bbb0-623df7e70201",
+      "type": "INPUT_TEXT",
+      "groupUuid": "5d1fbd90-8fad-4d30-bbb0-623df7e70201",
+      "groupType": "INPUT_TEXT",
+      "payload": {
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "a9f7e969-10df-4747-addd-31c6c656d244",
+      "type": "TITLE",
+      "groupUuid": "a9f7e969-10df-4747-addd-31c6c656d244",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Bidang usaha"
+      }
+    },
+    {
+      "uuid": "13238c12-744f-43cd-b83b-9927f210209c",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "Kuliner",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "16819a07-d9c8-4d8d-bd20-1674cf582990",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Fashion & Kriya",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "ddd0066c-a7de-49ed-8fcf-05d577284aa4",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Retail/Toko",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "ef075dfa-53f7-4bd5-b455-c6d9084dab1c",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 3,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Jasa",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "f3116632-cd80-47df-81a8-20ca5dddafb5",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 4,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Pertanian & Perikanan",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "e9b64188-39bf-478f-a2c1-bfbcecc54228",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 5,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Kesehatan & Kecantikan",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "c601db56-818b-4398-8c50-d15113c48d36",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 6,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Pendidikan",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "530b3e99-4822-471a-90af-30ca3e22581a",
+      "type": "DROPDOWN_OPTION",
+      "groupUuid": "d9cb3975-6add-44de-b023-aedb63d49fee",
+      "groupType": "DROPDOWN",
+      "payload": {
+        "index": 7,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Lainnya",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "997f6ea6-b49a-4ef0-99d0-3a01703e9d60",
+      "type": "TITLE",
+      "groupUuid": "997f6ea6-b49a-4ef0-99d0-3a01703e9d60",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Kota/Kabupaten"
+      }
+    },
+    {
+      "uuid": "1f5b6f07-36d3-41fe-9145-3eac8e882195",
+      "type": "INPUT_TEXT",
+      "groupUuid": "1f5b6f07-36d3-41fe-9145-3eac8e882195",
+      "groupType": "INPUT_TEXT",
+      "payload": {
+        "isRequired": true,
+        "placeholder": "Contoh: Sleman"
+      }
+    },
+    {
+      "uuid": "eac5a62e-953a-4dae-b6bd-45d77d9452a8",
+      "type": "TITLE",
+      "groupUuid": "eac5a62e-953a-4dae-b6bd-45d77d9452a8",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Alamat usaha"
+      }
+    },
+    {
+      "uuid": "8c710e00-f6f0-484f-a52f-0557c12004f0",
+      "type": "TEXTAREA",
+      "groupUuid": "8c710e00-f6f0-484f-a52f-0557c12004f0",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": false
+      }
+    },
+    {
+      "uuid": "fc4dd390-fca3-4022-8ca2-c35df3bd4b71",
+      "type": "TITLE",
+      "groupUuid": "fc4dd390-fca3-4022-8ca2-c35df3bd4b71",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Tahun berdiri"
+      }
+    },
+    {
+      "uuid": "bd1cbefd-7c9e-4c4c-928c-fff10cccd6a4",
+      "type": "INPUT_NUMBER",
+      "groupUuid": "bd1cbefd-7c9e-4c4c-928c-fff10cccd6a4",
+      "groupType": "INPUT_NUMBER",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: 2015",
+        "hasMinNumber": true,
+        "minNumber": 1900,
+        "hasMaxNumber": true,
+        "maxNumber": 2100
+      }
+    },
+    {
+      "uuid": "c1e93a93-105c-4378-a7e6-ff814ce50ae5",
+      "type": "TITLE",
+      "groupUuid": "c1e93a93-105c-4378-a7e6-ff814ce50ae5",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Jumlah karyawan"
+      }
+    },
+    {
+      "uuid": "99f7933b-b876-4075-a71b-76f1030224d1",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "edbb66ec-2891-429b-90ad-1fe70a254e6c",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "1–5 orang",
+        "isRequired": false
+      }
+    },
+    {
+      "uuid": "eca58516-75bf-478f-b878-33ed38c76fbd",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "edbb66ec-2891-429b-90ad-1fe70a254e6c",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "text": "6–20 orang",
+        "isRequired": false
+      }
+    },
+    {
+      "uuid": "f3849512-c8b2-40fc-ae76-c3e3e55f2afa",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "edbb66ec-2891-429b-90ad-1fe70a254e6c",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": false,
+        "text": "21–50 orang",
+        "isRequired": false
+      }
+    },
+    {
+      "uuid": "02dc4bbd-9126-4bf4-bd21-fd15e47939ee",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "edbb66ec-2891-429b-90ad-1fe70a254e6c",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 3,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Lebih dari 50 orang",
+        "isRequired": false
+      }
+    },
+    {
+      "uuid": "ef4b7d2c-130f-4c46-b4e1-87e74bee79ad",
+      "type": "TITLE",
+      "groupUuid": "ef4b7d2c-130f-4c46-b4e1-87e74bee79ad",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Ceritakan singkat tentang usaha Anda"
+      }
+    },
+    {
+      "uuid": "0d314165-82ed-4c45-a9e2-071180349e64",
+      "type": "TEXTAREA",
+      "groupUuid": "0d314165-82ed-4c45-a9e2-071180349e64",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": true,
+        "placeholder": "Produk/jasa yang dijual, siapa pelanggannya, dan bagaimana cara berjualan saat ini."
+      }
+    },
+    {
+      "uuid": "7f0a0878-8b8c-45a9-a7b2-f16824bd95b3",
+      "type": "TITLE",
+      "groupUuid": "7f0a0878-8b8c-45a9-a7b2-f16824bd95b3",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Foto usaha"
+      }
+    },
+    {
+      "uuid": "db4a98e6-5016-4261-b017-5b956bdc9479",
+      "type": "FILE_UPLOAD",
+      "groupUuid": "db4a98e6-5016-4261-b017-5b956bdc9479",
+      "groupType": "FILE_UPLOAD",
+      "payload": {
+        "isRequired": false,
+        "hasMultipleFiles": false,
+        "hasMaxFileSize": true,
+        "maxFileSize": 5,
+        "maxFileSizeUnit": "MB"
+      }
+    },
+    {
+      "uuid": "6f0abe1e-bb7b-42c4-89dc-be982701385a",
+      "type": "TEXT",
+      "groupUuid": "6f0abe1e-bb7b-42c4-89dc-be982701385a",
+      "groupType": "TEXT",
+      "payload": {
+        "html": "Foto tempat usaha atau produk (JPG/PNG, maks. 5 MB). Ditampilkan sebagai banner di halaman proyek."
+      }
+    },
+    {
+      "uuid": "a86c2ddc-a02a-4724-8c94-40091ae36acf",
+      "type": "TITLE",
+      "groupUuid": "a86c2ddc-a02a-4724-8c94-40091ae36acf",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Pernah menjadi mitra Dicoding sebelumnya?"
+      }
+    },
+    {
+      "uuid": "5359e7e9-1c51-4d5d-87c6-124111265a6e",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "f29267c1-3910-473a-874e-d8ddf8eda7a4",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "Ya",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "bf953efe-aa7e-4b3d-8f7d-ccf0d1ec8e7b",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "f29267c1-3910-473a-874e-d8ddf8eda7a4",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Belum",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "4d2b8238-edcf-4d61-9c2b-96af3994357e",
+      "type": "PAGE_BREAK",
+      "groupUuid": "4d2b8238-edcf-4d61-9c2b-96af3994357e",
+      "groupType": "PAGE_BREAK",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "name": "Permasalahan"
+      }
+    },
+    {
+      "uuid": "d212d5b1-19cf-4f31-a972-7ff20861209f",
+      "type": "TEXT",
+      "groupUuid": "d212d5b1-19cf-4f31-a972-7ff20861209f",
+      "groupType": "TEXT",
+      "payload": {
+        "html": "<h2>Permasalahan</h2>"
+      }
+    },
+    {
+      "uuid": "f27aeba4-03d7-45c6-9a77-5e1e12fe8e23",
+      "type": "TITLE",
+      "groupUuid": "f27aeba4-03d7-45c6-9a77-5e1e12fe8e23",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Apa permasalahan utama yang ingin diselesaikan?"
+      }
+    },
+    {
+      "uuid": "7ad74296-68d4-487a-83ae-87b521aa12e3",
+      "type": "TEXTAREA",
+      "groupUuid": "7ad74296-68d4-487a-83ae-87b521aa12e3",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": true,
+        "placeholder": "Ceritakan dengan bahasa sehari-hari: apa yang terjadi dan kapan."
+      }
+    },
+    {
+      "uuid": "9a4efb5d-98b4-4b15-9902-2c2b99853f7c",
+      "type": "TITLE",
+      "groupUuid": "9a4efb5d-98b4-4b15-9902-2c2b99853f7c",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Bagaimana proses tersebut dilakukan saat ini?"
+      }
+    },
+    {
+      "uuid": "0dde7497-17d6-4369-af54-37d66929b8d4",
+      "type": "TEXTAREA",
+      "groupUuid": "0dde7497-17d6-4369-af54-37d66929b8d4",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "d3a791d7-db1f-4562-ab1f-2f408f3e0f9f",
+      "type": "TITLE",
+      "groupUuid": "d3a791d7-db1f-4562-ab1f-2f408f3e0f9f",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Apa dampaknya bagi usaha Anda?"
+      }
+    },
+    {
+      "uuid": "946ece62-bf2c-4eca-8e33-41824c5e6dfb",
+      "type": "TEXTAREA",
+      "groupUuid": "946ece62-bf2c-4eca-8e33-41824c5e6dfb",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: pesanan terlewat, waktu habis untuk rekap manual."
+      }
+    },
+    {
+      "uuid": "db40e6bf-c5fe-450d-8a67-11315aff44d2",
+      "type": "TITLE",
+      "groupUuid": "db40e6bf-c5fe-450d-8a67-11315aff44d2",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Area yang terdampak"
+      }
+    },
+    {
+      "uuid": "a02e8992-9cf4-480d-9bb9-ef8553edc9c4",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "Operasional",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "addb2b4e-dbe0-4f4d-893d-2f44d408d24c",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Penjualan",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "0bebb354-929d-4e81-8ba8-8cfd63d380b4",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Marketing",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "dd08cb82-4d33-47be-a861-0b07d73f7af0",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 3,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Customer Service",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "f64daab1-f52a-4f74-bf7c-7ff7df638277",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 4,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Inventory/Stok",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "5028ae43-b237-475b-9a59-cf2881c14f0a",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 5,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Keuangan",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "0310a24a-1936-4131-8f39-974a95d871f4",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 6,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Data & Reporting",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "f45cd30f-58d5-4a1d-8c03-f5aa83b67a9b",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 7,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Administrasi",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "78c3d500-4ef7-47c5-bdd5-2da9050c505d",
+      "type": "CHECKBOX",
+      "groupUuid": "2be654b9-923c-4194-a442-bbf9e9418eca",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 8,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Distribusi/Logistik",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "f8460556-85d6-4206-b646-552d21f423a4",
+      "type": "TITLE",
+      "groupUuid": "f8460556-85d6-4206-b646-552d21f423a4",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Tools yang sudah digunakan saat ini"
+      }
+    },
+    {
+      "uuid": "11121927-26de-4732-9606-039663022aa0",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "WhatsApp",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": false
+      }
+    },
+    {
+      "uuid": "9919659b-01fa-4b0c-9dd7-49dc4775d524",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Excel/Google Sheets",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": false
+      }
+    },
+    {
+      "uuid": "9cca49e5-9351-4b0b-9cbf-02e9a2a186c8",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Instagram/TikTok",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": false
+      }
+    },
+    {
+      "uuid": "f789d2e0-cd95-49e6-8e91-9c52cbc8db43",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 3,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Marketplace",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": false
+      }
+    },
+    {
+      "uuid": "2b79f860-735a-4c14-ba70-b019618dcbd6",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 4,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Aplikasi kasir",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": false
+      }
+    },
+    {
+      "uuid": "1a49a41b-6dfe-4904-a1a2-a47f592286ae",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 5,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Belum ada",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": false
+      }
+    },
+    {
+      "uuid": "7b277ae7-3951-4590-8ab2-d515e70c5103",
+      "type": "CHECKBOX",
+      "groupUuid": "e5503929-9f67-4ad0-9fbf-b2b24e8de726",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 6,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Lainnya",
+        "isRequired": false,
+        "hasOtherOption": true,
+        "isOtherOption": true
+      }
+    },
+    {
+      "uuid": "442d202a-ba85-4376-b484-9f3e56975814",
+      "type": "PAGE_BREAK",
+      "groupUuid": "442d202a-ba85-4376-b484-9f3e56975814",
+      "groupType": "PAGE_BREAK",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "name": "Solusi yang diharapkan"
+      }
+    },
+    {
+      "uuid": "f7575caa-7907-4b20-ad80-e99c3f4a4bdd",
+      "type": "TEXT",
+      "groupUuid": "f7575caa-7907-4b20-ad80-e99c3f4a4bdd",
+      "groupType": "TEXT",
+      "payload": {
+        "html": "<h2>Solusi yang diharapkan</h2>"
+      }
+    },
+    {
+      "uuid": "ef53fc1c-8d6a-4c09-b014-75628b818b0b",
+      "type": "TITLE",
+      "groupUuid": "ef53fc1c-8d6a-4c09-b014-75628b818b0b",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Jenis solusi yang paling dibutuhkan"
+      }
+    },
+    {
+      "uuid": "a6d2655d-e7a2-423c-be0f-2dcd8a1c26dc",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "3a39957f-1b3c-4288-87ff-34719bf15a77",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "Website/Company Profile",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "70513523-ac9f-4b28-b68a-34eec552e3d7",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "3a39957f-1b3c-4288-87ff-34719bf15a77",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Toko Online/Katalog",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "b41cee47-3646-4277-85ba-32fa6216cc8f",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "3a39957f-1b3c-4288-87ff-34719bf15a77",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Aplikasi Operasional",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "d70eefcc-9f6f-44af-b2ac-513a0390d085",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "3a39957f-1b3c-4288-87ff-34719bf15a77",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 3,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Dashboard & Laporan Data",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "00c6059b-8db7-4f9e-b0d8-334c2c836407",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "3a39957f-1b3c-4288-87ff-34719bf15a77",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 4,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Otomasi & AI",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "adad0a37-0a9b-48cd-ace6-418e37419176",
+      "type": "MULTIPLE_CHOICE_OPTION",
+      "groupUuid": "3a39957f-1b3c-4288-87ff-34719bf15a77",
+      "groupType": "MULTIPLE_CHOICE",
+      "payload": {
+        "index": 5,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Belum tahu",
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "ec9f2101-1fdd-424d-82c5-b28157920efd",
+      "type": "TITLE",
+      "groupUuid": "ec9f2101-1fdd-424d-82c5-b28157920efd",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Sebutkan maksimal 3 kebutuhan utama dari solusi tersebut"
+      }
+    },
+    {
+      "uuid": "1009f26f-0080-4d8f-bf14-ec8e8d228ed5",
+      "type": "TEXTAREA",
+      "groupUuid": "1009f26f-0080-4d8f-bf14-ec8e8d228ed5",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": true,
+        "placeholder": "Satu kebutuhan per baris."
+      }
+    },
+    {
+      "uuid": "6c20a1f3-ae57-423d-9aae-f347a5dfc5bb",
+      "type": "TITLE",
+      "groupUuid": "6c20a1f3-ae57-423d-9aae-f347a5dfc5bb",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Apa hasil atau perubahan yang diharapkan?"
+      }
+    },
+    {
+      "uuid": "8426bcca-eec1-4e0f-af6d-17067b35ef98",
+      "type": "TEXTAREA",
+      "groupUuid": "8426bcca-eec1-4e0f-af6d-17067b35ef98",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": false
+      }
+    },
+    {
+      "uuid": "1f00c68d-1497-4221-868a-796c67a67e56",
+      "type": "TITLE",
+      "groupUuid": "1f00c68d-1497-4221-868a-796c67a67e56",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Aplikasi atau sistem yang perlu terhubung dengan solusi"
+      }
+    },
+    {
+      "uuid": "14e04455-d3c3-4fc7-91f2-134534f919c3",
+      "type": "INPUT_TEXT",
+      "groupUuid": "14e04455-d3c3-4fc7-91f2-134534f919c3",
+      "groupType": "INPUT_TEXT",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: WhatsApp, Shopee, aplikasi kasir"
+      }
+    },
+    {
+      "uuid": "1f377786-cb26-447c-8998-14b3dde52c9b",
+      "type": "TITLE",
+      "groupUuid": "1f377786-cb26-447c-8998-14b3dde52c9b",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Data atau contoh dokumen yang bisa dibagikan ke peserta"
+      }
+    },
+    {
+      "uuid": "4ba499da-20e8-44e2-9b3c-97578285724c",
+      "type": "TEXTAREA",
+      "groupUuid": "4ba499da-20e8-44e2-9b3c-97578285724c",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: foto produk, daftar harga, contoh laporan penjualan"
+      }
+    },
+    {
+      "uuid": "ce16fc5d-77b3-430b-b5f3-abc48a6db9e0",
+      "type": "TITLE",
+      "groupUuid": "ce16fc5d-77b3-430b-b5f3-abc48a6db9e0",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Data sensitif yang tidak boleh dibagikan ke peserta"
+      }
+    },
+    {
+      "uuid": "378c13c0-a005-4494-ad0b-17e6432c9325",
+      "type": "TEXTAREA",
+      "groupUuid": "378c13c0-a005-4494-ad0b-17e6432c9325",
+      "groupType": "TEXTAREA",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: data omzet, nomor pelanggan"
+      }
+    },
+    {
+      "uuid": "615cf161-389a-4058-860b-01a79d96e771",
+      "type": "PAGE_BREAK",
+      "groupUuid": "615cf161-389a-4058-860b-01a79d96e771",
+      "groupType": "PAGE_BREAK",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": true,
+        "name": "Kontak PIC"
+      }
+    },
+    {
+      "uuid": "0c2469d0-2a5a-4bb2-be9d-d8c4f4968a5f",
+      "type": "TEXT",
+      "groupUuid": "0c2469d0-2a5a-4bb2-be9d-d8c4f4968a5f",
+      "groupType": "TEXT",
+      "payload": {
+        "html": "<h2>Kontak PIC</h2>"
+      }
+    },
+    {
+      "uuid": "88634ac1-74a5-4b7c-b1e5-df1e52985ad2",
+      "type": "TITLE",
+      "groupUuid": "88634ac1-74a5-4b7c-b1e5-df1e52985ad2",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Nama PIC"
+      }
+    },
+    {
+      "uuid": "03308a87-6b84-42e9-8736-5fcc3b9934e6",
+      "type": "INPUT_TEXT",
+      "groupUuid": "03308a87-6b84-42e9-8736-5fcc3b9934e6",
+      "groupType": "INPUT_TEXT",
+      "payload": {
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "86fed02b-b95e-4194-b24e-6e65a26c5d84",
+      "type": "TITLE",
+      "groupUuid": "86fed02b-b95e-4194-b24e-6e65a26c5d84",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Jabatan PIC"
+      }
+    },
+    {
+      "uuid": "93f51073-0c7c-4083-b05d-432ac9f05184",
+      "type": "INPUT_TEXT",
+      "groupUuid": "93f51073-0c7c-4083-b05d-432ac9f05184",
+      "groupType": "INPUT_TEXT",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: Pemilik"
+      }
+    },
+    {
+      "uuid": "d9db3f73-1100-4e92-9e48-469d1d155ec6",
+      "type": "TITLE",
+      "groupUuid": "d9db3f73-1100-4e92-9e48-469d1d155ec6",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Nomor WhatsApp PIC"
+      }
+    },
+    {
+      "uuid": "c7e59ca3-0360-471b-b160-11351fff731d",
+      "type": "INPUT_PHONE_NUMBER",
+      "groupUuid": "c7e59ca3-0360-471b-b160-11351fff731d",
+      "groupType": "INPUT_PHONE_NUMBER",
+      "payload": {
+        "isRequired": true,
+        "internationalFormat": true,
+        "defaultCountryCode": "ID"
+      }
+    },
+    {
+      "uuid": "ba2c50d5-de77-4649-9eb2-9cfc56c980b8",
+      "type": "TITLE",
+      "groupUuid": "ba2c50d5-de77-4649-9eb2-9cfc56c980b8",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Email PIC"
+      }
+    },
+    {
+      "uuid": "c29ddc7b-415c-436f-8204-ee0eb39124b9",
+      "type": "INPUT_EMAIL",
+      "groupUuid": "c29ddc7b-415c-436f-8204-ee0eb39124b9",
+      "groupType": "INPUT_EMAIL",
+      "payload": {
+        "isRequired": true
+      }
+    },
+    {
+      "uuid": "e00dad51-1700-4c4a-b9df-0d1cc53085f3",
+      "type": "TITLE",
+      "groupUuid": "e00dad51-1700-4c4a-b9df-0d1cc53085f3",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Waktu terbaik untuk dihubungi"
+      }
+    },
+    {
+      "uuid": "f2bef70d-7cbd-41a6-9171-85cb93783ab1",
+      "type": "INPUT_TEXT",
+      "groupUuid": "f2bef70d-7cbd-41a6-9171-85cb93783ab1",
+      "groupType": "INPUT_TEXT",
+      "payload": {
+        "isRequired": false,
+        "placeholder": "Contoh: Senin–Jumat, 09.00–16.00 WIB"
+      }
+    },
+    {
+      "uuid": "b1064351-c7d9-4693-9dff-d3618852e776",
+      "type": "TITLE",
+      "groupUuid": "b1064351-c7d9-4693-9dff-d3618852e776",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Kesediaan PIC"
+      }
+    },
+    {
+      "uuid": "a5326e78-eb99-4fdd-bf50-29947e644dbf",
+      "type": "CHECKBOX",
+      "groupUuid": "4521c56a-c38c-482b-a621-9925abd24a0a",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": false,
+        "text": "Bersedia dihubungi tim Dicoding",
+        "isRequired": true,
+        "hasMinChoices": true,
+        "minChoices": 3
+      }
+    },
+    {
+      "uuid": "aac63c6a-91ad-4008-86c9-a798e2e5b40e",
+      "type": "CHECKBOX",
+      "groupUuid": "4521c56a-c38c-482b-a621-9925abd24a0a",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 1,
+        "isFirst": false,
+        "isLast": false,
+        "text": "Bersedia diwawancarai dan berdiskusi dengan peserta",
+        "isRequired": true,
+        "hasMinChoices": true,
+        "minChoices": 3
+      }
+    },
+    {
+      "uuid": "6b093020-610c-4905-ad68-37b0ce833017",
+      "type": "CHECKBOX",
+      "groupUuid": "4521c56a-c38c-482b-a621-9925abd24a0a",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 2,
+        "isFirst": false,
+        "isLast": true,
+        "text": "Bersedia mencoba prototype dan memberi masukan",
+        "isRequired": true,
+        "hasMinChoices": true,
+        "minChoices": 3
+      }
+    },
+    {
+      "uuid": "cab3d7cc-37ed-4751-889b-b4bb5e99a0a1",
+      "type": "TITLE",
+      "groupUuid": "cab3d7cc-37ed-4751-889b-b4bb5e99a0a1",
+      "groupType": "QUESTION",
+      "payload": {
+        "html": "Persetujuan"
+      }
+    },
+    {
+      "uuid": "4a8a7fbd-aa8d-4493-a95a-101f399df47f",
+      "type": "CHECKBOX",
+      "groupUuid": "7e9577df-e2c6-4506-81e2-e1ed4270647b",
+      "groupType": "CHECKBOXES",
+      "payload": {
+        "index": 0,
+        "isFirst": true,
+        "isLast": true,
+        "text": "Saya setuju data usaha ditampilkan ke peserta Dicoding Elite, dan kontak PIC dibagikan ke peserta yang proposalnya disetujui.",
+        "isRequired": true
+      }
+    }
+  ],
+  "settings": {
+    "language": "id"
+  }
+}
