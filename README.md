@@ -59,6 +59,10 @@ Daftar lengkapnya ada di `.env.example`.
 
 Untuk menghubungkan Tally sungguhan, endpoint `/api/webhooks/tally` harus bisa diakses publik, misalnya lewat `npx cloudflared tunnel --url http://localhost:3000`.
 
+## Integrasi pihak luar
+
+REST API (`/api/v1`) dan webhook keluar dikelola admin di `/admin/integrations`. Dokumentasi untuk mitra ada di `/docs/api` (OpenAPI: `/docs/api/openapi.json`).
+
 ## Struktur
 
 ```
