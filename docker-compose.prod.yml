@@ -1,62 +1,40 @@
-# Deploy produksi FDE UMKM dari image Docker Hub (dibuat dengan scripts/docker-publish.sh).
-#
-#   cp .env.prod.example .env.prod      # isi semua nilai
-#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
-#
-# Update ke versi baru: ganti APP_VERSION di .env.prod, lalu jalankan
-#   docker compose -f docker-compose.prod.yml --env-file .env.prod pull app
-#   docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
-# Migrasi database berjalan otomatis saat container app start.
-#
-# Aplikasi hanya mendengarkan di 127.0.0.1: pasang reverse proxy HTTPS (Caddy/Nginx) di depannya.
-# Cookie sesi bertanda Secure, jadi login tidak berfungsi lewat http biasa selain localhost.
-
 name: fde-umkm
 
 services:
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fde}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env.prod}
-      POSTGRES_DB: ${POSTGRES_DB:-fde}
-    volumes:
-      - fde_pg:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-    restart: unless-stopped
-    # Tidak ada port yang dibuka ke luar: hanya app yang bisa mengakses database.
-    logging: &logging
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "5"
-
   # Jangan jalankan lebih dari satu replika: siaran realtime (SSE) dan rate limit API masih
   # in-memory per proses. Lihat README bagian "Menuju produksi" sebelum scale out.
   app:
     image: ${DOCKER_IMAGE:?Isi DOCKER_IMAGE di .env.prod}:${APP_VERSION:-latest}
-    depends_on:
-      db:
-        condition: service_healthy
     env_file:
       - .env.prod
     environment:
       NODE_ENV: production
       PORT: "3000"
-      DATABASE_URL: postgres://${POSTGRES_USER:-fde}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-fde}
+      DATABASE_URL: postgres://${POSTGRES_USER:-fde}:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env.prod}@${POSTGRES_HOST:-postgres-db-1}:5432/${POSTGRES_DB:-fde}
     ports:
-      - "127.0.0.1:${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3040}:3000"
+    networks:
+      - default
+      - postgres
+      - mailpit
     volumes:
       - fde_uploads:/app/uploads # foto banner; ikutkan dalam backup bersama database
     init: true # SIGTERM diteruskan → koneksi SSE & penjadwal berhenti dengan rapi
     stop_grace_period: 30s
     restart: unless-stopped
-    logging: *logging
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+networks:
+  postgres:
+    external: true
+    name: postgres_default
+  mailpit:
+    external: true
+    name: disignaturein_default
 
 volumes:
-  fde_pg:
   fde_uploads:
