@@ -3,14 +3,14 @@
     "module": "nodenext",
     "moduleResolution": "nodenext",
     "resolvePackageJsonExports": true,
-    "esModuleInterop": true,
     "isolatedModules": true,
     "removeComments": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
-    "allowSyntheticDefaultImports": true,
     "target": "ES2023",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": ".",
