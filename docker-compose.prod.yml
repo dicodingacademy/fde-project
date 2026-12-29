@@ -10,13 +10,13 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
-      DATABASE_URL: postgres://${POSTGRES_USER:-fde}:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env.prod}@${POSTGRES_HOST:-postgres-db-1}:5432/${POSTGRES_DB:-fde}
+      DATABASE_URL: postgres://${POSTGRES_USER:-fde}:${POSTGRES_PASSWORD:?Isi POSTGRES_PASSWORD di .env.prod}@${POSTGRES_HOST:?Isi POSTGRES_HOST di .env.prod}:5432/${POSTGRES_DB:-fde}
     ports:
       - "127.0.0.1:${APP_PORT:-3040}:3000"
     networks:
       - default
       - postgres
-      - mailpit
+      - mail
     volumes:
       - fde_uploads:/app/uploads # foto banner; ikutkan dalam backup bersama database
     init: true # SIGTERM diteruskan → koneksi SSE & penjadwal berhenti dengan rapi
@@ -31,10 +31,10 @@ services:
 networks:
   postgres:
     external: true
-    name: postgres_default
-  mailpit:
+    name: ${POSTGRES_NETWORK:?Isi POSTGRES_NETWORK di .env.prod}
+  mail:
     external: true
-    name: disignaturein_default
+    name: ${MAIL_NETWORK:?Isi MAIL_NETWORK di .env.prod}
 
 volumes:
   fde_uploads:

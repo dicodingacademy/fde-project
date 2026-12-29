@@ -24,16 +24,18 @@ Dengan Docker: `docker compose up -d --build app`. Migrasi berjalan otomatis saa
 
 ## Deploy produksi
 
-```bash
-docker login
-DOCKER_IMAGE=akun-dockerhub/fde-umkm npm run docker:publish   # build & push <versi>, sha-<commit>, latest
-```
+GitHub Actions (`.github/workflows/ci.yml`) mengecek kode, membangun image, dan menjalankan smoke test di setiap PR.
+Push ke `main` mengirim image ke `ghcr.io/dicodingacademy/fde-project` (`latest`, `sha-<commit>`), dan tag `v1.2.3` menambah `1.2.3`.
 
 Di server cukup `docker-compose.prod.yml` dan `.env.prod` (salin dari `.env.prod.example`):
 
 ```bash
+docker login ghcr.io       # sekali, pakai token dengan scope read:packages (tidak perlu bila package publik)
 docker compose -f docker-compose.prod.yml --env-file .env.prod up -d
 ```
+
+Untuk memperbarui server: `docker compose -f docker-compose.prod.yml --env-file .env.prod pull app && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d app`.
+Untuk rollback, isi `APP_VERSION` dengan tag sebelumnya (mis. `sha-abc1234`) lalu jalankan ulang.
 
 Aplikasi hanya terbuka di `127.0.0.1`, jadi pasang reverse proxy HTTPS di depannya.
 

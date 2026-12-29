@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  PUBLISH_REPO: dicodingacademy/fde-project
+
+jobs:
+  check:
+    name: Typecheck & build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  image:
+    name: Image (build, smoke test, push)
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: vars
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ steps.vars.outputs.image }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-,format=short
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=ref,event=pr
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: fde-umkm:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test (migrasi + /healthz dengan Postgres kosong)
+        run: |
+          set -eu
+          docker network create ci
+          docker run -d --name db --network ci \
+            -e POSTGRES_USER=fde -e POSTGRES_PASSWORD=fde -e POSTGRES_DB=fde postgres:16-alpine
+          for _ in $(seq 1 30); do docker exec db pg_isready -U fde -d fde >/dev/null 2>&1 && break; sleep 1; done
+          docker run -d --name app --network ci -p 3000:3000 \
+            -e NODE_ENV=production \
+            -e DATABASE_URL=postgres://fde:fde@db:5432/fde \
+            -e SESSION_SECRET="$(openssl rand -hex 32)" \
+            -e APP_URL=http://localhost:3000 \
+            -e TALLY_SIGNING_SECRET=ci \
+            fde-umkm:ci
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/healthz >/dev/null; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' app)" != true ]; then break; fi
+            sleep 1
+          done
+          status=0
+          for path in /healthz /auth/login /docs/api /docs/api/openapi.json; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$path")
+            echo "$path → $code"
+            [ "$code" = 200 ] || status=1
+          done
+          if [ $status -ne 0 ]; then docker logs app; fi
+          exit $status
+
+      - name: Login GHCR
+        if: github.event_name != 'pull_request' && github.repository == env.PUBLISH_REPO
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push
+        if: github.event_name != 'pull_request' && github.repository == env.PUBLISH_REPO
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+
