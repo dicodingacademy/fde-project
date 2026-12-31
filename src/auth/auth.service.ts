@@ -10,6 +10,8 @@ import { admins, otpCodes, students } from '../db/schema';
 export const OTP_TTL_MS = 10 * 60_000;
 const OTP_RESEND_MS = 60_000;
 const OTP_MAX_ATTEMPTS = 5;
+/** Maksimal kode per email dalam 24 jam: membatasi tebakan menjadi 10 kode × 5 percobaan per hari. */
+const OTP_DAILY_LIMIT = 10;
 
 export type Identity = Omit<SessionUser, 'exp'>;
 
@@ -59,6 +61,15 @@ export class AuthService {
       .limit(1);
     if (last && Date.now() - last.createdAt.getTime() < OTP_RESEND_MS) return;
 
+    const [{ sent }] = await this.db
+      .select({ sent: sql<number>`count(*)::int` })
+      .from(otpCodes)
+      .where(and(eq(sql`lower(${otpCodes.email})`, email), gt(otpCodes.createdAt, new Date(Date.now() - 86_400_000))));
+    if (sent >= OTP_DAILY_LIMIT) {
+      this.logger.warn(`Batas harian OTP tercapai untuk ${email}`);
+      return;
+    }
+
     const identity = await this.resolveIdentity(email);
     if (!identity) {
       this.logger.warn(`Permintaan OTP untuk email non-whitelist: ${email}`);
@@ -91,17 +102,19 @@ export class AuthService {
       )
       .orderBy(desc(otpCodes.createdAt))
       .limit(1);
-    if (!otp || otp.attempts >= OTP_MAX_ATTEMPTS) return null;
+    if (!otp) return null;
+
+    // Hitung percobaan secara atomik SEBELUM membandingkan: request paralel tidak bisa melewati batas 5.
+    const counted = await this.db
+      .update(otpCodes)
+      .set({ attempts: sql`${otpCodes.attempts} + 1` })
+      .where(and(eq(otpCodes.id, otp.id), sql`${otpCodes.attempts} < ${OTP_MAX_ATTEMPTS}`))
+      .returning({ id: otpCodes.id });
+    if (!counted.length) return null;
 
     const a = Buffer.from(this.hashOtp(email, code));
     const b = Buffer.from(otp.codeHash);
-    if (a.length !== b.length || !timingSafeEqual(a, b)) {
-      await this.db
-        .update(otpCodes)
-        .set({ attempts: sql`${otpCodes.attempts} + 1` })
-        .where(eq(otpCodes.id, otp.id));
-      return null;
-    }
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
 
     // Konsumsi sekali pakai secara atomik (cegah dua request verifikasi paralel).
     const consumed = await this.db
