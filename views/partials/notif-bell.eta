@@ -5,7 +5,7 @@
   - Pembungkus mem-poll lencana tiap 60 detik selama tab terlihat (tanpa menutup popover yang terbuka).
 */%>
 <% const n = it.unread || 0; %>
-<div id="notif-bell"<%~ it.oob ? ' hx-swap-oob="true"' : '' %> hx-get="/notifications/badge" hx-trigger="every 60s [document.visibilityState === 'visible']" hx-swap="outerHTML">
+<div id="notif-bell"<%~ it.oob ? ' hx-swap-oob="true"' : '' %> hx-get="/notifications/badge" hx-trigger="every 60s" hx-swap="outerHTML">
   <button type="button" class="icon-btn" popovertarget="notif-pop" hx-get="/notifications" hx-target="#notif-list" hx-swap="innerHTML"
     aria-label="Notifikasi<%= n ? ', ' + n + ' belum dibaca' : '' %>">
     <%~ h.icon('bell', 20) %>

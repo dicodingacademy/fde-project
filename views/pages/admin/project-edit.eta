@@ -45,7 +45,7 @@
   <section aria-labelledby="h-banner" class="<%= card %>" style="padding: 24px 28px; display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: center">
     <div class="banner-slot">
       <% if (p.bannerUrl) { %>
-        <img src="<%= p.bannerUrl %>" alt="Foto banner <%= p.businessName %> saat ini" loading="lazy" onerror="this.onerror=null;this.src='<%= it.bannerDefault %>'">
+        <img src="<%= p.bannerUrl %>" alt="Foto banner <%= p.businessName %> saat ini" loading="lazy" data-fallback="<%= it.bannerDefault %>">
       <% } else { %>
         <img src="<%= it.bannerDefault %>" alt="" loading="lazy">
         <span class="banner-slot__note">Motif bawaan, belum ada foto</span>
@@ -60,7 +60,7 @@
         <%~ component('/components/button', { label: p.bannerUrl ? 'Ganti foto' : 'Unggah foto', type: 'submit' }) %>
       </form>
       <% if (p.bannerUrl) { %>
-        <form method="post" action="/admin/projects/<%= p.id %>/banner/delete" style="margin: 0" onsubmit="return confirm('Hapus foto banner proyek ini?')">
+        <form method="post" action="/admin/projects/<%= p.id %>/banner/delete" style="margin: 0" data-confirm="Hapus foto banner proyek ini?">
           <%~ component('/components/button', { label: 'Hapus foto', type: 'submit', variant: 'destructive', size: 'sm' }) %>
         </form>
       <% } %>
@@ -130,7 +130,7 @@
         <% if (live) { %>
           <div class="alert alert--success">Tayang sejak <%= h.fmtDateTimeLong(p.publishedAt) %>. Slot terisi <%= p.takenSlots %>/<%= p.maxSlots %>.</div>
         <% } else { %>
-          <form method="post" action="/admin/projects/<%= p.id %>/publish" style="margin: 0" onsubmit="return confirm('Publish proyek ini ke board peserta sekarang?')">
+          <form method="post" action="/admin/projects/<%= p.id %>/publish" style="margin: 0" data-confirm="Publish proyek ini ke board peserta sekarang?">
             <%~ component('/components/button', { label: 'Publish sekarang', type: 'submit', size: 'lg', block: true, h: 44 }) %>
           </form>
           <form method="post" action="/admin/projects/<%= p.id %>/schedule" style="margin: 0; display: flex; flex-direction: column; gap: 8px">
@@ -142,12 +142,12 @@
         <% } %>
         <div style="display: flex; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border)">
             <% if (p.status !== 'draft') { %>
-              <form method="post" action="/admin/projects/<%= p.id %>/draft" style="margin: 0; flex: 1" onsubmit="return confirm('Kembalikan ke draft? Proyek hilang dari board.')">
+              <form method="post" action="/admin/projects/<%= p.id %>/draft" style="margin: 0; flex: 1" data-confirm="Kembalikan ke draft? Proyek hilang dari board.">
                 <%~ component('/components/button', { label: 'Ke draft', type: 'submit', variant: 'outline', size: 'sm', block: true }) %>
               </form>
             <% } %>
             <% if (p.status !== 'closed') { %>
-              <form method="post" action="/admin/projects/<%= p.id %>/close" style="margin: 0; flex: 1" onsubmit="return confirm('Tutup proyek ini dari board?')">
+              <form method="post" action="/admin/projects/<%= p.id %>/close" style="margin: 0; flex: 1" data-confirm="Tutup proyek ini dari board?">
                 <%~ component('/components/button', { label: 'Tutup proyek', type: 'submit', variant: 'destructive', size: 'sm', block: true }) %>
               </form>
             <% } %>

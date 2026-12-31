@@ -33,7 +33,7 @@
               <td><%~ component('/components/status-pill', r.status === 'active' ? { tone: 'progress', label: 'Aktif' } : r.status === 'completed' ? { tone: 'open', label: 'Selesai' } : r.cancelReason === 'proposal_expired' ? { tone: 'full', label: 'Hangus (tenggat lewat)' } : r.cancelReason === 'proposal_rejected' ? { tone: 'full', label: 'Proposal ditolak' } : { tone: 'full', label: 'Dibatalkan' }) %></td>
               <td style="text-align: right">
                 <% if (r.status === 'active') { %>
-                  <form method="post" action="/admin/allocations/<%= r.id %>/cancel" style="margin: 0" onsubmit="return confirm('Batalkan alokasi ini? Slot akan dikembalikan ke board.')">
+                  <form method="post" action="/admin/allocations/<%= r.id %>/cancel" style="margin: 0" data-confirm="Batalkan alokasi ini? Slot akan dikembalikan ke board.">
                     <%~ component('/components/button', { label: 'Batalkan', type: 'submit', variant: 'destructive', size: 'sm' }) %>
                   </form>
                 <% } %>

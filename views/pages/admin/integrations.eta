@@ -53,7 +53,7 @@
                 <td><% for (const s of k.scopes) { %><code class="scope"><%= s %></code> <% } %></td>
                 <td><span style="font-size: 13px"><%= k.lastUsedAt ? h.fmtShortDate(k.lastUsedAt) + ', ' + h.fmtTime(k.lastUsedAt) + ' WIB' : 'Belum pernah' %></span></td>
                 <td style="text-align: right">
-                  <form method="post" action="/admin/integrations/keys/<%= k.id %>/revoke" style="margin: 0" onsubmit="return confirm('Cabut API key ini? Sistem yang memakainya langsung kehilangan akses.')">
+                  <form method="post" action="/admin/integrations/keys/<%= k.id %>/revoke" style="margin: 0" data-confirm="Cabut API key ini? Sistem yang memakainya langsung kehilangan akses.">
                     <%~ component('/components/button', { label: 'Cabut', type: 'submit', variant: 'outline', size: 'xs' }) %>
                   </form>
                 </td>
@@ -103,8 +103,8 @@
                   <div class="intg__actions">
                     <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/test"><%~ component('/components/button', { label: 'Kirim tes', type: 'submit', variant: 'secondary', size: 'xs' }) %></form>
                     <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/toggle"><%~ component('/components/button', { label: e.active ? 'Nonaktifkan' : 'Aktifkan', type: 'submit', variant: 'outline', size: 'xs' }) %></form>
-                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/rotate" onsubmit="return confirm('Buat secret baru? Secret lama langsung tidak berlaku.')"><%~ component('/components/button', { label: 'Ganti secret', type: 'submit', variant: 'outline', size: 'xs' }) %></form>
-                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/delete" onsubmit="return confirm('Hapus endpoint ini beserta riwayat kirimannya?')"><%~ component('/components/button', { label: 'Hapus', type: 'submit', variant: 'ghost', size: 'xs' }) %></form>
+                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/rotate" data-confirm="Buat secret baru? Secret lama langsung tidak berlaku."><%~ component('/components/button', { label: 'Ganti secret', type: 'submit', variant: 'outline', size: 'xs' }) %></form>
+                    <form method="post" action="/admin/integrations/webhooks/<%= e.id %>/delete" data-confirm="Hapus endpoint ini beserta riwayat kirimannya?"><%~ component('/components/button', { label: 'Hapus', type: 'submit', variant: 'ghost', size: 'xs' }) %></form>
                   </div>
                 </td>
               </tr>
@@ -148,12 +148,3 @@
     </div>
   </section>
 </main>
-<% block('scripts', () => { %>
-<script>
-  // "Semua event" dicentang → pilihan per event dinonaktifkan.
-  document.querySelectorAll('[data-all-events]').forEach((all) => {
-    const sync = () => all.form.querySelectorAll('[data-event]').forEach((c) => (c.disabled = all.checked));
-    all.addEventListener('change', sync); sync();
-  });
-</script>
-<% }) %>
