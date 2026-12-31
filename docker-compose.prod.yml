@@ -4,7 +4,7 @@ services:
   # Jangan jalankan lebih dari satu replika: siaran realtime (SSE) dan rate limit API masih
   # in-memory per proses. Lihat README bagian "Menuju produksi" sebelum scale out.
   app:
-    image: ${DOCKER_IMAGE:?Isi DOCKER_IMAGE di .env.prod}:${APP_VERSION:-latest}
+    image: ghcr.io/dicodingacademy/fde-project:${APP_VERSION:-latest}
     env_file:
       - .env.prod
     environment:
